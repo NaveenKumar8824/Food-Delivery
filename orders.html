@@ -1,0 +1,3194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%23E23744%22/%3E%3Cpath%20d%3D%22M24%2017c-3-3.5-3-6.5%200-10M32%2015c-3-3.5-3-7%200-11M40%2017c-3-3.5-3-6.5%200-10%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%20opacity%3D%22.9%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M13%2040c0-9.5%208-15%2019-15s19%205.5%2019%2015z%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2211%22%20y%3D%2241.5%22%20width%3D%2242%22%20height%3D%223.5%22%20rx%3D%221.75%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M16%2047h32l-3%208.5a3%203%200%200%201-2.8%202H21.8a3%203%200%200%201-2.8-2z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#E23744" />
+  <title>Promila Restaurant Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --surface-soft: #F8F9FA;
+      --primary: #E23744;
+      --primary-dark: #CB202D;
+      --primary-light: #FDECEE;
+      --rzp: #0F172A;
+      --text: #1C1C1C;
+      --text-2: #646970;
+      --text-3: #8E959E;
+      --border: #E8EAED;
+      --border-strong: #D5D9DF;
+      --veg: #267E3E;
+      --nonveg: #B8312F;
+      --egg: #E59819;
+      --success: #0F9D58;
+      --success-dark: #0B8043;
+      --success-bg: #E8F7EE;
+      --amber: #B45309;
+      --amber-bg: #FEF3C7;
+      --blue: #1D4ED8;
+      --blue-bg: #EFF6FF;
+      --danger: #DC2626;
+      --danger-bg: #FEE2E2;
+      --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.05), 0 1px 2px rgba(16, 24, 40, 0.03);
+      --shadow-md: 0 10px 28px rgba(16, 24, 40, 0.14);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+    button, input { font-family: inherit; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+
+    /* ---------- Auth Screen ---------- */
+    .auth-screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top right, #FFEDEE 0%, #F5F6F8 55%);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 24px 26px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+    .auth-logo {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 14px;
+      display: block;
+      filter: drop-shadow(0 8px 16px rgba(226, 55, 68, 0.25));
+    }
+    .auth-card h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .auth-card p.sub { font-size: 13px; color: var(--text-2); margin-bottom: 22px; }
+    .field { text-align: left; margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input {
+      width: 100%;
+      height: 46px;
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 0 13px;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(226, 55, 68, 0.12); }
+    .input-wrap .input { padding-right: 42px; }
+    .pw-toggle {
+      position: absolute; right: 6px; width: 34px; height: 34px;
+      border: none; background: transparent; color: var(--text-3);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; border-radius: 8px;
+    }
+    .pw-toggle:hover { color: var(--text); background: var(--surface-soft); }
+    .auth-error {
+      display: none;
+      background: var(--danger-bg);
+      color: #991B1B;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      text-align: left;
+      line-height: 1.4;
+    }
+    .auth-error.show { display: block; }
+    .btn-primary {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background .15s, opacity .15s, transform .08s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .auth-foot { margin-top: 16px; font-size: 11.5px; color: var(--text-3); }
+
+    /* ---------- Top Header ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background .15s, border-color .15s, transform .08s;
+    }
+    .icon-btn:hover { background: var(--surface-soft); border-color: var(--border-strong); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.spinning svg { animation: spin .75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .brand-mini { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .brand-mini svg { width: 32px; height: 32px; flex-shrink: 0; }
+    .brand-titles { min-width: 0; flex: 1; }
+    .brand-titles h1 {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-2);
+      font-weight: 600;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--success);
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      position: relative;
+    }
+    .live-pill.connected .live-dot::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: rgba(15, 157, 88, 0.35);
+      animation: pulse 1.8s ease-out infinite;
+    }
+    .live-pill.syncing { color: var(--amber); }
+    .live-pill.syncing .live-dot { background: var(--amber); }
+    .live-pill.offline { color: var(--text-3); }
+    .live-pill.offline .live-dot { background: var(--text-3); }
+    @keyframes pulse {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    @media (max-width: 375px) {
+      .brand-mini svg { width: 28px; height: 28px; }
+      .brand-titles h1 { font-size: 13.5px; }
+      .icon-btn { width: 35px; height: 35px; border-radius: 10px; }
+    }
+
+    /* ---------- Main Container ---------- */
+    .main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px 12px calc(48px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 640px) {
+      .main { padding: 16px 16px 56px; }
+      .topbar-inner { padding: 10px 16px; }
+    }
+
+    /* Active Period Banner */
+    .period-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .period-banner strong { font-size: 13.5px; font-weight: 800; display: block; }
+    .period-banner span { font-size: 11.5px; color: var(--text-2); display: block; }
+    .back-today-btn {
+      border: 1px solid var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ---------- 4 Stat Cards ---------- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 13px 11px;
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    button.stat-card {
+      cursor: pointer;
+      transition: transform .1s, border-color .15s, background .15s, box-shadow .15s;
+    }
+    button.stat-card:hover { border-color: var(--border-strong); }
+    button.stat-card:active { transform: scale(0.98); }
+
+    div.stat-card.static-card {
+      cursor: default;
+      user-select: text;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .stat-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 375px) {
+      .stat-card { padding: 11px 11px 10px; }
+      .stat-val { font-size: 19px; }
+      .stat-label { font-size: 11px; }
+    }
+    .stat-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    button.stat-card.active-pending {
+      border-color: #D97706;
+      background: #FFFBEB;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);
+    }
+    button.stat-card.active-pending .stat-label { color: var(--amber); }
+
+    button.stat-card.active-delivered {
+      border-color: #2563EB;
+      background: #EFF6FF;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    button.stat-card.active-delivered .stat-label { color: var(--blue); }
+
+    button.stat-card.active-paid {
+      border-color: var(--success);
+      background: var(--success-bg);
+      box-shadow: 0 0 0 3px rgba(15, 157, 88, 0.12);
+    }
+    button.stat-card.active-paid .stat-label { color: var(--success-dark); }
+
+    /* ---------- Search & Hostel Chips ---------- */
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 0 12px;
+      height: 44px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 10px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .search-box:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(226, 55, 68, 0.10);
+    }
+    .search-box svg { color: var(--text-3); flex-shrink: 0; }
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 0 10px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .search-clear {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: #E5E7EB;
+      color: var(--text-2);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .search-clear.show { display: inline-flex; }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      gap: 8px;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .addr-chip {
+      scroll-snap-align: start;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 9px 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background .15s, border-color .15s, color .15s, transform .08s;
+    }
+    .addr-chip:hover { border-color: var(--text-3); }
+    .addr-chip:active { transform: scale(0.96); }
+    .addr-chip .chip-count {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .addr-chip.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #fff;
+    }
+    .addr-chip.active .chip-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    /* Section / Filter Strip */
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--text-2);
+      font-weight: 600;
+    }
+    .filter-strip strong { color: var(--text); }
+    .clear-filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+      white-space: nowrap;
+    }
+    .clear-filter-btn:hover { text-decoration: underline; }
+
+    /* ---------- Order Cards ---------- */
+    .orders-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+    }
+    @media (min-width: 780px) {
+      .orders-list { grid-template-columns: repeat(2, 1fr); align-items: start; gap: 13px; }
+    }
+
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+    }
+    .order-card.completed {
+      border-color: #CFECE0;
+    }
+    .order-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .order-head > div { min-width: 0; }
+    .order-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+    .order-time {
+      font-size: 11.5px;
+      color: var(--text-3);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .status-pill.pending { background: var(--amber-bg); color: var(--amber); }
+    .status-pill.pay-due { background: var(--blue-bg); color: var(--blue); }
+    .status-pill.done { background: var(--success-bg); color: var(--success-dark); padding-left: 6px; }
+
+    /* Customer details */
+    .cust-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      min-width: 0;
+    }
+    .cust-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .cust-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .cust-phone {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: var(--text-2);
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cust-addr-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-2);
+      font-size: 12.5px;
+      line-height: 1.4;
+      min-width: 0;
+    }
+    .cust-addr-row > span:first-child { word-break: break-word; min-width: 0; }
+    .addr-tag {
+      display: inline-block;
+      background: #F1F3F5;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Items */
+    .items-box {
+      border-top: 1px dashed var(--border);
+      border-bottom: 1px dashed var(--border);
+      padding: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .item-left { display: flex; align-items: flex-start; gap: 7px; min-width: 0; flex: 1; }
+    .diet-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1.5px solid var(--veg);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .diet-badge::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--veg); }
+    .diet-badge.nonveg { border-color: var(--nonveg); }
+    .diet-badge.nonveg::after { background: var(--nonveg); border-radius: 0; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+    .diet-badge.egg { border-color: var(--egg); }
+    .diet-badge.egg::after { background: var(--egg); }
+    .item-title { font-weight: 600; color: var(--text); line-height: 1.3; word-break: break-word; }
+    .item-title span.qty { color: var(--text-2); font-weight: 700; white-space: nowrap; }
+    .item-amt { font-weight: 700; color: var(--text); white-space: nowrap; }
+
+    /* Bill */
+    .bill-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .bill-line { display: flex; justify-content: space-between; gap: 8px; }
+    .bill-line.total {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 3px;
+    }
+    .bill-line.total .amt-unpaid { color: var(--primary); }
+    .bill-line.total .amt-paid { color: var(--success-dark); }
+
+    /* Simple Status Bar (placed directly below Grand Total) */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 2px 2px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-3);
+    }
+    .step-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .step-item svg { display: block; flex-shrink: 0; }
+    .step-item.active { color: var(--text); font-weight: 700; }
+    .step-item.done { color: var(--success-dark); font-weight: 700; }
+    .step-line {
+      flex: 1;
+      height: 1.5px;
+      background: #E2E5E9;
+      border-radius: 2px;
+    }
+    .step-line.done { background: var(--success); }
+
+    /* Responsive Action Buttons (mobile-first 2-row, single-row on wider screens) */
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .actions-utility {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 8px;
+    }
+    .act-btn {
+      height: 41px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      padding: 0 12px;
+      white-space: nowrap;
+      transition: background .15s, border-color .15s, opacity .15s, transform .08s;
+    }
+    .act-btn:active { transform: scale(0.98); }
+    .act-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .act-btn svg { flex-shrink: 0; }
+
+    .act-btn.call { flex: 1; color: var(--text); height: 38px; font-size: 12.5px; }
+    .act-btn.call:hover { background: var(--surface-soft); }
+
+    .act-btn.deliver { background: var(--text); border-color: var(--text); color: #fff; }
+    .act-btn.deliver:hover { background: #333; }
+    .act-btn.deliver.is-done {
+      background: var(--success-bg);
+      border-color: #B7E4C7;
+      color: var(--success-dark);
+    }
+
+    .act-btn.pay { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .act-btn.pay:hover { background: var(--primary-dark); }
+    .act-btn.pay.locked {
+      background: var(--surface-soft);
+      border-color: var(--border);
+      color: var(--text-3);
+      cursor: not-allowed;
+    }
+    .act-btn.pay.is-paid {
+      background: var(--success-bg);
+      border-color: #B7E4C7;
+      color: var(--success-dark);
+    }
+
+    .act-btn.del {
+      width: 44px;
+      height: 38px;
+      padding: 0;
+      flex-shrink: 0;
+      border-color: var(--border);
+      color: var(--text-3);
+    }
+    .act-btn.del:hover {
+      background: var(--danger-bg);
+      border-color: #FECACA;
+      color: var(--danger);
+    }
+
+    @media (min-width: 520px) {
+      .actions-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .actions-utility { display: contents; }
+      .act-btn { height: 38px; font-size: 12.5px; padding: 0 11px; }
+      .act-btn.call { order: 1; flex: 0 0 auto; }
+      .act-btn.deliver { order: 2; flex: 1; }
+      .act-btn.pay { order: 3; flex: 1; }
+      .act-btn.del { order: 4; width: 38px; }
+    }
+
+    /* ---------- Monthly Summary View ---------- */
+    .month-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+    .month-card h3 {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-2);
+      margin-bottom: 12px;
+    }
+    .month-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    @media (min-width: 640px) {
+      .month-kpis { grid-template-columns: repeat(3, 1fr); }
+    }
+    .kpi {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .kpi span { font-size: 11px; font-weight: 600; color: var(--text-2); display: block; margin-bottom: 3px; }
+    .kpi strong { font-size: 18px; font-weight: 800; color: var(--text); }
+    .kpi strong.green { color: var(--success-dark); }
+    .kpi strong.red { color: var(--primary); }
+
+    .breakdown-list { display: flex; flex-direction: column; }
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 4px;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+    }
+    .breakdown-row:last-child { border-bottom: none; }
+    .breakdown-row:hover { background: var(--surface-soft); }
+    .bd-left strong { font-size: 13.5px; font-weight: 700; display: block; }
+    .bd-left span { font-size: 11.5px; color: var(--text-2); }
+    .bd-right { text-align: right; display: flex; align-items: center; gap: 8px; }
+    .bd-right strong { font-size: 14px; font-weight: 800; display: block; }
+    .bd-right span { font-size: 11px; color: var(--text-3); }
+
+    /* ---------- Empty & Loading States ---------- */
+    .empty-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--text-2);
+    }
+    .empty-box svg { color: var(--text-3); margin-bottom: 10px; }
+    .empty-box h3 { font-size: 15.5px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .empty-box p { font-size: 13px; color: var(--text-2); }
+    .empty-cta {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #BFDBFE;
+      background: var(--blue-bg);
+      color: var(--blue);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* ---------- Slide-Over Drawer ---------- */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .22s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 85;
+      width: 300px;
+      max-width: 86vw;
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+      transform: translateX(-100%);
+      transition: transform .24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .drawer-head-info { min-width: 0; }
+    .drawer-head-info strong { font-size: 14.5px; font-weight: 800; display: block; }
+    .drawer-head-info span {
+      font-size: 11.5px;
+      color: var(--text-2);
+      display: block;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+    }
+    .drawer-sec-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-3);
+      padding: 10px 8px 6px;
+    }
+    .drawer-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      border-radius: 11px;
+      padding: 10px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 2px;
+      transition: background .12s;
+    }
+    .drawer-item:hover { background: var(--surface-soft); }
+    .drawer-item.active { background: var(--primary-light); }
+    .drawer-item.active .di-title { color: var(--primary-dark); }
+    .di-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .di-title { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; }
+    .today-pill {
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--primary);
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .pending-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #D97706;
+      flex-shrink: 0;
+    }
+    .di-right { text-align: right; flex-shrink: 0; }
+    .di-amt { font-size: 12.5px; font-weight: 800; color: var(--text); display: block; }
+    .di-cnt { font-size: 10.5px; color: var(--text-3); font-weight: 600; }
+
+    .drawer-foot {
+      padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .drawer-foot-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0 2px;
+    }
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .drawer-btn {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .drawer-btn:hover { background: var(--surface-soft); }
+    .drawer-btn.pdf {
+      border-color: #FECACA;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+    }
+    .drawer-btn.pdf:hover { background: #FBD9DD; }
+    .drawer-btn.sound-btn {
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .sound-state {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success-dark);
+    }
+    .sound-state.off {
+      background: var(--bg);
+      color: var(--text-3);
+    }
+
+    /* ---------- Modals (Razorpay-style Payment & Delete) ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn .18s ease;
+    }
+    .modal-backdrop.open { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalPop { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+    .pay-modal {
+      width: 100%;
+      max-width: 370px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: var(--shadow-md);
+      animation: modalPop .22s ease;
+    }
+    .pay-head {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #fff;
+      padding: 18px 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .pay-head-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .pay-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .pay-brand svg { width: 32px; height: 32px; flex-shrink: 0; }
+    .pay-brand strong { font-size: 14px; font-weight: 800; display: block; line-height: 1.15; }
+    .pay-brand span { font-size: 11px; color: rgba(255, 255, 255, 0.72); font-family: 'JetBrains Mono', monospace; }
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: rgba(255, 255, 255, 0.24); }
+    .pay-amount-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pay-amount-label { font-size: 12px; color: rgba(255, 255, 255, 0.76); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pay-amount-val { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+
+    .pay-body { padding: 18px; text-align: center; }
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border-radius: 11px;
+      padding: 4px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .mode-btn {
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-2);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .mode-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .qr-frame {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 204px;
+      height: 204px;
+      padding: 10px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 10px;
+    }
+    .qr-frame img, .qr-frame canvas { width: 184px !important; height: 184px !important; display: block; }
+    .qr-hint { font-size: 12px; color: var(--text-2); margin-bottom: 10px; }
+    .upi-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+    .upi-copy-btn:hover { border-color: var(--text-2); }
+
+    .cash-panel { padding: 26px 12px 24px; }
+    .cash-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--success-bg);
+      color: var(--success);
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cash-panel h4 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .cash-panel p { font-size: 13px; color: var(--text-2); line-height: 1.45; }
+
+    .mark-paid-btn {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: 12px;
+      background: var(--success);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background .15s, opacity .15s, transform .08s;
+    }
+    .mark-paid-btn:hover { background: var(--success-dark); }
+    .mark-paid-btn:active { transform: scale(0.99); }
+    .mark-paid-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .receipt-rows {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 14px 0 16px;
+      text-align: left;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .receipt-row { display: flex; justify-content: space-between; gap: 10px; }
+    .receipt-row span { color: var(--text-2); }
+    .receipt-row strong { color: var(--text); text-align: right; }
+    .unpaid-btn {
+      width: 100%;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid #FECACA;
+      background: #fff;
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .unpaid-btn:hover { background: var(--danger-bg); }
+
+    /* GPay-style animated check */
+    .paid-anim { padding: 22px 0 12px; }
+    .paid-anim svg { width: 88px; height: 88px; margin: 0 auto 12px; display: block; overflow: visible; }
+    .paid-anim .ring {
+      fill: none;
+      stroke: #0F9D58;
+      stroke-width: 3;
+      stroke-dasharray: 276.5;
+      stroke-dashoffset: 276.5;
+      stroke-linecap: round;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+      animation: drawRing .48s ease forwards;
+    }
+    .paid-anim .disc {
+      fill: #0F9D58;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0);
+      animation: popDisc .36s cubic-bezier(.2, 1.4, .4, 1) .18s forwards;
+    }
+    .paid-anim .tick {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 6.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 64;
+      stroke-dashoffset: 64;
+      animation: drawTick .3s ease .44s forwards;
+    }
+    @keyframes drawRing { to { stroke-dashoffset: 0; } }
+    @keyframes popDisc { to { transform: scale(1); } }
+    @keyframes drawTick { to { stroke-dashoffset: 0; } }
+
+    /* Confirm Delete Modal */
+    .confirm-modal {
+      width: 100%;
+      max-width: 340px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px 20px 18px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      animation: modalPop .2s ease;
+    }
+    .confirm-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--danger-bg);
+      color: var(--danger);
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .confirm-modal h3 { font-size: 16.5px; font-weight: 800; margin-bottom: 6px; }
+    .confirm-modal p { font-size: 13px; color: var(--text-2); line-height: 1.45; margin-bottom: 18px; }
+    .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-ghost {
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-danger {
+      height: 42px;
+      border-radius: 10px;
+      border: none;
+      background: var(--danger);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-danger:disabled { opacity: 0.65; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      z-index: 200;
+      background: #1C1C1C;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <svg class="auth-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#E23744"/><path d="M24 17c-3-3.5-3-6.5 0-10M32 15c-3-3.5-3-7 0-11M40 17c-3-3.5-3-6.5 0-10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".9"/><circle cx="32" cy="24" r="3" fill="#fff"/><path d="M13 40c0-9.5 8-15 19-15s19 5.5 19 15z" fill="#fff"/><rect x="11" y="41.5" width="42" height="3.5" rx="1.75" fill="#fff"/><path d="M16 47h32l-3 8.5a3 3 0 0 1-2.8 2H21.8a3 3 0 0 1-2.8-2z" fill="#fff"/></svg>
+      <h1>Promila Restaurant Admin</h1>
+      <p class="sub">Sign in with your owner credentials to manage live orders.</p>
+      <div class="auth-error" id="authError"></div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" class="input" placeholder="Enter admin email" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="loginPassword" class="input" placeholder="Enter password" autocomplete="current-password" required />
+            <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" id="loginBtn">Sign In</button>
+      </form>
+      <div class="auth-foot">Protected by Supabase Auth &amp; Row Level Security</div>
+    </div>
+  </section>
+
+  <!-- Main Dashboard -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn" id="openDrawerBtn" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="brand-mini">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#E23744"/><path d="M24 17c-3-3.5-3-6.5 0-10M32 15c-3-3.5-3-7 0-11M40 17c-3-3.5-3-6.5 0-10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".9"/><circle cx="32" cy="24" r="3" fill="#fff"/><path d="M13 40c0-9.5 8-15 19-15s19 5.5 19 15z" fill="#fff"/><rect x="11" y="41.5" width="42" height="3.5" rx="1.75" fill="#fff"/><path d="M16 47h32l-3 8.5a3 3 0 0 1-2.8 2H21.8a3 3 0 0 1-2.8-2z" fill="#fff"/></svg>
+            <div class="brand-titles">
+              <h1>Promila Restaurant Admin</h1>
+              <div class="brand-meta">
+                <span class="live-pill syncing" id="livePill"><span class="live-dot"></span><span id="liveText">Syncing</span></span>
+                <span>&bull;</span>
+                <span id="headerDate">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="icon-btn" id="refreshBtn" title="Refresh orders" aria-label="Refresh orders">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="logoutBtn" title="Sign out" aria-label="Sign out">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Period Banner (shown for past day or completed month) -->
+      <div class="period-banner hidden" id="periodBanner">
+        <div>
+          <strong id="periodTitle">--</strong>
+          <span id="periodSub">--</span>
+        </div>
+        <button type="button" class="back-today-btn" id="backTodayBtn">Back to Today</button>
+      </div>
+
+      <!-- Day View -->
+      <section id="dayView">
+        <div class="stats-grid">
+          <button type="button" class="stat-card" id="statPending" data-filter="pending">
+            <div class="stat-top">
+              <span class="stat-label">Pending</span>
+              <span class="stat-dot" style="background:#D97706;"></span>
+            </div>
+            <div class="stat-val" id="valPending">0</div>
+            <div class="stat-sub" id="subPending">All clear</div>
+          </button>
+
+          <button type="button" class="stat-card" id="statDelivered" data-filter="delivered">
+            <div class="stat-top">
+              <span class="stat-label">Delivered</span>
+              <span class="stat-dot" style="background:#2563EB;"></span>
+            </div>
+            <div class="stat-val" id="valDelivered">0</div>
+            <div class="stat-sub" id="subDelivered">Delivered &amp; paid</div>
+          </button>
+
+          <div class="stat-card static-card" aria-label="Sales total">
+            <div class="stat-top">
+              <span class="stat-label" id="lblSales">Today's Sales</span>
+              <span class="stat-dot" style="background:#E23744;"></span>
+            </div>
+            <div class="stat-val" id="valSales">₹0</div>
+            <div class="stat-sub" id="subSales">0 orders</div>
+          </div>
+
+          <button type="button" class="stat-card" id="statPaid" data-filter="paid">
+            <div class="stat-top">
+              <span class="stat-label">Payments Received</span>
+              <span class="stat-dot" style="background:#0F9D58;"></span>
+            </div>
+            <div class="stat-val" id="valPaid">₹0</div>
+            <div class="stat-sub" id="subPaid">0 paid</div>
+          </button>
+        </div>
+
+        <div class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Search order ID, name, phone, hostel, item..." autocomplete="off" />
+          <button type="button" class="search-clear" id="searchClear" aria-label="Clear search">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="chips-row hidden" id="addressChips" aria-label="Filter by hostel"></div>
+
+        <div class="filter-strip hidden" id="filterStrip">
+          <span id="filterText">Showing filtered orders</span>
+          <button type="button" class="clear-filter-btn" id="clearFilterBtn">Back to Pending</button>
+        </div>
+
+        <div class="orders-list" id="ordersList"></div>
+      </section>
+
+      <!-- Completed Month Summary View -->
+      <section id="monthView" class="hidden"></section>
+    </main>
+  </div>
+
+  <!-- Slide-Over Navigation Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" aria-label="Order history navigation">
+    <div class="drawer-head">
+      <div class="drawer-head-info">
+        <strong>Promila Restaurant Admin</strong>
+        <span>Owner Dashboard</span>
+      </div>
+      <button type="button" class="icon-btn" id="closeDrawerBtn" aria-label="Close menu" style="width:32px;height:32px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot">
+      <div class="drawer-foot-label" id="exportLabel">Export Today</div>
+      <div class="export-grid">
+        <button type="button" class="drawer-btn" id="exportCsvBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          CSV
+        </button>
+        <button type="button" class="drawer-btn pdf" id="exportPdfBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          PDF
+        </button>
+      </div>
+      <button type="button" class="drawer-btn sound-btn" id="toggleSoundBtn" data-sound="none">
+        <span style="display:inline-flex;align-items:center;gap:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          Button Sounds
+        </span>
+        <span class="sound-state" id="soundStateBadge">ON</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Razorpay-Style Payment Modal -->
+  <div class="modal-backdrop" id="payModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="pay-modal">
+      <div class="pay-head">
+        <div class="pay-head-top">
+          <div class="pay-brand">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#E23744"/><path d="M24 17c-3-3.5-3-6.5 0-10M32 15c-3-3.5-3-7 0-11M40 17c-3-3.5-3-6.5 0-10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".9"/><circle cx="32" cy="24" r="3" fill="#fff"/><path d="M13 40c0-9.5 8-15 19-15s19 5.5 19 15z" fill="#fff"/><rect x="11" y="41.5" width="42" height="3.5" rx="1.75" fill="#fff"/><path d="M16 47h32l-3 8.5a3 3 0 0 1-2.8 2H21.8a3 3 0 0 1-2.8-2z" fill="#fff"/></svg>
+            <div>
+              <strong id="payModalTitle">Promila Restaurant</strong>
+              <span id="payModalOrderId">--</span>
+            </div>
+          </div>
+          <button type="button" class="modal-close" id="closePayModalBtn" aria-label="Close payment popup">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="pay-amount-row">
+          <span class="pay-amount-label" id="payModalCustomer">Payable Amount</span>
+          <span class="pay-amount-val" id="payModalAmount">₹0</span>
+        </div>
+      </div>
+      <div class="pay-body" id="payModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop" id="deleteModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="confirm-modal">
+      <div class="confirm-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </div>
+      <h3 id="deleteModalTitle">Delete Order?</h3>
+      <p id="deleteModalDesc">This will permanently remove the order from Supabase.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-ghost" id="cancelDeleteBtn">Cancel</button>
+        <button type="button" class="btn-danger" id="confirmDeleteBtn" data-sound="delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. CONFIG
+     *************************************************************************/
+    const SUPABASE_URL = "https://picrupazcldcrzdnkqgz.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_8BU_ubmL5cjiIcZkmdpTVA_SpKYn2Cw";
+    const UPI_ID = "q162300613@axl";
+    const UPI_NAME = "Promila Restaurant";
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const $ = (id) => document.getElementById(id);
+    const fmtINR = (n) => Number(n || 0).toLocaleString("en-IN");
+
+    const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const MONTHS_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+    /*************************************************************************
+     * 2. GPAY-STYLE TICK SVG HELPERS
+     *************************************************************************/
+    function gpayTickSvg(size = 18) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0F9D58"/><path d="M7.3 12.4l3.1 3.2 6.4-6.7" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+
+    function gpayTickWhiteSvg(size = 19) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FFFFFF"/><path d="M7.3 12.4l3.1 3.2 6.4-6.7" fill="none" stroke="#0F9D58" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+
+    function circleTickOutlineSvg(size = 16, color = "currentColor") {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.8" stroke="${color}" stroke-width="2"/><path d="M7.8 12.4l2.8 2.9 5.7-6" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+
+    function stepDotSvg(size = 17, active = false) {
+      if (active) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#E23744" stroke-width="2.2"/><circle cx="12" cy="12" r="4" fill="#E23744"/></svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#CBD2D9" stroke-width="2"/></svg>`;
+    }
+
+    /*************************************************************************
+     * 3. HELPERS: IST DATES, PHONE, ADDRESS NORMALIZATION, SOUNDS, TOAST
+     *************************************************************************/
+    function getISTDateKey(dateObj = new Date()) {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(dateObj);
+    }
+
+    function getCurrentMonthKey() {
+      return getISTDateKey().slice(0, 7);
+    }
+
+    function formatShortDate(dateKey) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      return `${MONTHS_SHORT[m - 1]} ${d}`;
+    }
+
+    function formatFullDate(dateKey) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      return `${String(d).padStart(2, "0")} ${MONTHS_SHORT[m - 1]} ${y}`;
+    }
+
+    function formatMonthLabel(monthKey, includeYear = false) {
+      const [y, m] = monthKey.split("-").map(Number);
+      const curYear = Number(getISTDateKey().slice(0, 4));
+      if (includeYear || y !== curYear) return `${MONTHS_SHORT[m - 1]} ${y}`;
+      return `${MONTHS_SHORT[m - 1]} Month`;
+    }
+
+    function formatMonthFull(monthKey) {
+      const [y, m] = monthKey.split("-").map(Number);
+      return `${MONTHS_FULL[m - 1]} ${y}`;
+    }
+
+    function formatISTTimestamp(iso) {
+      if (!iso) return "--";
+      try {
+        return new Intl.DateTimeFormat("en-IN", {
+          timeZone: "Asia/Kolkata",
+          day: "2-digit",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true
+        }).format(new Date(iso));
+      } catch (e) {
+        return iso;
+      }
+    }
+
+    function cleanPhone10(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+      if (digits.length > 10 && digits.startsWith("0")) return digits.replace(/^0+/, "");
+      return digits || String(raw || "").trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function normalizeAddressKey(raw) {
+      if (!raw) return "OTHER";
+      let s = String(raw).toLowerCase().trim();
+      if (!s) return "OTHER";
+
+      s = s.replace(/\b(room|rm|r\.?no|flat|floor|flr|wing|bed|near|opp|opposite|behind|beside|front|gate|in\s*front)\b.*$/i, "");
+      s = s.replace(/[.,/\\#_()[\]{}:;|-]+/g, " ").replace(/\s+/g, " ").trim();
+      if (!s) return "OTHER";
+
+      let m;
+      m = s.match(/^(?:girls?|grls?|gils?|g)\s*h(?:ostel|ostl|stl)?\s*0*(\d+)\b/);
+      if (m) return `GH${Number(m[1])}`;
+
+      m = s.match(/^(?:boys?|bys?|b)\s*h(?:ostel|ostl|stl)?\s*0*(\d+)\b/);
+      if (m) return `BH${Number(m[1])}`;
+
+      m = s.match(/^(?:p\s*g)\s*h?(?:ostel|ostl|stl)?\s*0*(\d*)\b/);
+      if (m && (m[1] || s.includes("hostel") || /^p\s*g\s*h\b/.test(s))) {
+        return m[1] ? `PGH${Number(m[1])}` : "PGH";
+      }
+
+      m = s.match(/^(?:d)\s*h(?:ostel|ostl|stl)?\s*0*(\d+)\b/);
+      if (m) return `DH${Number(m[1])}`;
+
+      m = s.match(/^(?:a)\s*r\s*y\s*a.*0*(\d*)\b/);
+      if (m) return m[1] ? `ARYA${Number(m[1])}` : "ARYA";
+
+      m = s.match(/^([a-z])\s+([a-z])\s*0*(\d{1,2})\b/);
+      if (m) return `${(m[1] + m[2]).toUpperCase()}${Number(m[3])}`;
+
+      m = s.match(/^([a-z]{1,3})\s*0*(\d{1,2})\b/);
+      if (m) return `${m[1].toUpperCase()}${Number(m[2])}`;
+
+      m = s.match(/^block\s*([a-z0-9]+)\b/);
+      if (m) return `B${m[1].replace(/^0+/, "").toUpperCase()}`;
+
+      const words = s.split(" ").filter(Boolean).slice(0, 2);
+      const joined = words.join(" ").toUpperCase();
+      return joined.length > 14 ? joined.slice(0, 14).trim() : (joined || "OTHER");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // ---------- Sound Engine (Web Audio API) ----------
+    const SOUND_KEY = "promila_admin_sound_v1";
+    let soundEnabled = true;
+    try {
+      const saved = localStorage.getItem(SOUND_KEY);
+      if (saved === "0") soundEnabled = false;
+    } catch (e) {}
+
+    let audioCtx = null;
+    function ensureAudio() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    }
+    ["pointerdown", "touchstart", "click", "keydown"].forEach(ev =>
+      document.addEventListener(ev, ensureAudio, { passive: true })
+    );
+
+    function playSound(kind = "tap") {
+      if (!soundEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        if (kind === "tap") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.036);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.085, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.042);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.048);
+          if (navigator.vibrate) navigator.vibrate(8);
+          return;
+        }
+        if (kind === "locked") {
+          [[200, 0], [160, 0.075]].forEach(([freq, t]) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + t);
+            gain.gain.setValueAtTime(0.0001, now + t);
+            gain.gain.exponentialRampToValueAtTime(0.09, now + t + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + t + 0.065);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + t);
+            osc.stop(now + t + 0.07);
+          });
+          if (navigator.vibrate) navigator.vibrate([15, 25, 15]);
+          return;
+        }
+        if (kind === "delete") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.09);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+          return;
+        }
+
+        let notes;
+        if (kind === "deliver") notes = [[523.25, 0], [783.99, 0.09]];
+        else if (kind === "new") notes = [[587.33, 0], [880, 0.14]];
+        else notes = [[659.25, 0], [987.77, 0.10], [1318.5, 0.20]];
+
+        notes.forEach(([freq, t]) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.0001, now + t);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + t + 0.30);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + t);
+          osc.stop(now + t + 0.34);
+        });
+        if (kind === "paid" && navigator.vibrate) navigator.vibrate([18, 28, 18]);
+      } catch (e) {}
+    }
+
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest("button, a.act-btn, a.icon-btn");
+      if (!target || target.disabled) return;
+      const custom = target.getAttribute("data-sound");
+      if (custom === "none") return;
+      playSound(custom || "tap");
+    }, true);
+
+    function updateSoundUI() {
+      const badge = $("soundStateBadge");
+      badge.textContent = soundEnabled ? "ON" : "OFF";
+      badge.classList.toggle("off", !soundEnabled);
+    }
+
+    $("toggleSoundBtn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      try { localStorage.setItem(SOUND_KEY, soundEnabled ? "1" : "0"); } catch (e) {}
+      updateSoundUI();
+      if (soundEnabled) playSound("tap");
+      showToast(soundEnabled ? "Button sounds ON" : "Button sounds OFF");
+    });
+
+    /*************************************************************************
+     * 4. STATE
+     *************************************************************************/
+    let currentUserId = null;
+    let realtimeChannel = null;
+
+    let viewMode = "day";
+    let selectedDate = getISTDateKey();
+    let selectedMonth = getCurrentMonthKey();
+
+    let allMeta = [];
+    let dayOrders = [];
+    let isLoadingDay = false;
+
+    let statFilter = "pending"; // "pending" | "delivered" | "paid"
+    let addressFilter = null;   // null = All hostels
+    let searchQuery = "";
+
+    let activePayOrder = null;
+    let activePayMode = "UPI";
+    let pendingDeleteOrder = null;
+    const busyOrderIds = new Set();
+
+    /*************************************************************************
+     * 5. SUPABASE DATA & REALTIME
+     *************************************************************************/
+    function setLiveStatus(state) {
+      const pill = $("livePill");
+      const text = $("liveText");
+      pill.classList.remove("connected", "syncing", "offline");
+      if (state === "connected") {
+        pill.classList.add("connected");
+        text.textContent = "Live";
+      } else if (state === "syncing") {
+        pill.classList.add("syncing");
+        text.textContent = "Syncing";
+      } else {
+        pill.classList.add("offline");
+        text.textContent = "Offline";
+      }
+    }
+
+    function toMeta(row) {
+      return {
+        id: row.id,
+        order_date: row.order_date,
+        grand_total: Number(row.grand_total || 0),
+        delivered: Boolean(row.delivered),
+        paid: Boolean(row.paid)
+      };
+    }
+
+    function normalizeOrderRow(row) {
+      return {
+        ...row,
+        item_total: Number(row.item_total || 0),
+        delivery_fee: Number(row.delivery_fee || 0),
+        grand_total: Number(row.grand_total || 0),
+        delivered: Boolean(row.delivered),
+        paid: Boolean(row.paid),
+        items: Array.isArray(row.items) ? row.items : []
+      };
+    }
+
+    async function fetchAllMeta() {
+      const rows = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await db
+          .from("orders")
+          .select("id, order_date, grand_total, delivered, paid")
+          .order("order_date", { ascending: false })
+          .order("id", { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        rows.push(...data.map(toMeta));
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      allMeta = rows;
+      renderDrawer();
+    }
+
+    async function fetchDayOrders(dateKey, autoSwitchPastDay = false) {
+      isLoadingDay = true;
+      renderDayView();
+      try {
+        const { data, error } = await db
+          .from("orders")
+          .select("*")
+          .eq("order_date", dateKey)
+          .order("created_at", { ascending: false });
+        if (error) throw error;
+        dayOrders = (data || []).map(normalizeOrderRow);
+
+        if (autoSwitchPastDay && dateKey !== getISTDateKey()) {
+          const hasPending = dayOrders.some(o => !o.delivered || !o.paid);
+          const hasDelivered = dayOrders.some(o => o.delivered && o.paid);
+          if (!hasPending && hasDelivered) statFilter = "delivered";
+        }
+      } finally {
+        isLoadingDay = false;
+        renderDayView();
+      }
+    }
+
+    async function refreshAll(showSpinner = false) {
+      const btn = $("refreshBtn");
+      if (showSpinner) btn.classList.add("spinning");
+      try {
+        await fetchAllMeta();
+        if (viewMode === "day") {
+          await fetchDayOrders(selectedDate, false);
+        } else {
+          renderMonthView();
+        }
+        if (showSpinner) showToast("Orders refreshed");
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || "Failed to load orders");
+      } finally {
+        if (showSpinner) btn.classList.remove("spinning");
+      }
+    }
+
+    function subscribeRealtime() {
+      unsubscribeRealtime();
+      setLiveStatus("syncing");
+
+      realtimeChannel = db
+        .channel("promila-orders-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (payload) => {
+          const { eventType, new: newRow, old: oldRow } = payload;
+
+          if (eventType === "INSERT" && newRow) {
+            const norm = normalizeOrderRow(newRow);
+            if (!allMeta.some(m => m.id === norm.id)) {
+              allMeta.unshift(toMeta(norm));
+            }
+            if (viewMode === "day" && norm.order_date === selectedDate && !dayOrders.some(o => o.id === norm.id)) {
+              dayOrders.unshift(norm);
+              renderDayView();
+            } else if (viewMode === "month" && norm.order_date.startsWith(selectedMonth)) {
+              renderMonthView();
+            }
+            renderDrawer();
+            playSound("new");
+            showToast(`New order ${norm.order_id} • ₹${fmtINR(norm.grand_total)}`);
+          } else if (eventType === "UPDATE" && newRow) {
+            const norm = normalizeOrderRow(newRow);
+            const mIdx = allMeta.findIndex(m => m.id === norm.id);
+            if (mIdx >= 0) allMeta[mIdx] = toMeta(norm);
+            else allMeta.unshift(toMeta(norm));
+
+            const dIdx = dayOrders.findIndex(o => o.id === norm.id);
+            if (dIdx >= 0) {
+              dayOrders[dIdx] = norm;
+              if (viewMode === "day") renderDayView();
+            } else if (viewMode === "day" && norm.order_date === selectedDate) {
+              dayOrders.unshift(norm);
+              renderDayView();
+            } else if (viewMode === "month") {
+              renderMonthView();
+            }
+            renderDrawer();
+          } else if (eventType === "DELETE" && oldRow) {
+            const delId = oldRow.id;
+            allMeta = allMeta.filter(m => m.id !== delId);
+            const before = dayOrders.length;
+            dayOrders = dayOrders.filter(o => o.id !== delId);
+            if (viewMode === "day" && dayOrders.length !== before) renderDayView();
+            if (viewMode === "month") renderMonthView();
+            renderDrawer();
+          }
+        })
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") setLiveStatus("connected");
+          else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") setLiveStatus("offline");
+          else setLiveStatus("syncing");
+        });
+    }
+
+    function unsubscribeRealtime() {
+      if (realtimeChannel) {
+        db.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      setLiveStatus("offline");
+    }
+
+    /*************************************************************************
+     * 6. AUTHENTICATION (admin email is never rendered in DOM)
+     *************************************************************************/
+    function showAuthScreen() {
+      unsubscribeRealtime();
+      allMeta = [];
+      dayOrders = [];
+      currentUserId = null;
+      $("loginEmail").value = "";
+      $("loginPassword").value = "";
+      $("appShell").classList.add("hidden");
+      $("authScreen").classList.remove("hidden");
+    }
+
+    async function enterDashboard(user) {
+      currentUserId = user.id;
+      $("loginEmail").value = "";
+      $("loginPassword").value = "";
+      $("authScreen").classList.add("hidden");
+      $("appShell").classList.remove("hidden");
+
+      viewMode = "day";
+      selectedDate = getISTDateKey();
+      statFilter = "pending";
+      addressFilter = null;
+      searchQuery = "";
+      $("searchInput").value = "";
+      $("searchClear").classList.remove("show");
+      $("headerDate").textContent = formatShortDate(selectedDate);
+
+      updateViewShell();
+      subscribeRealtime();
+      await refreshAll(false);
+    }
+
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = $("authError");
+      errBox.classList.remove("show");
+      const email = $("loginEmail").value.trim();
+      const password = $("loginPassword").value;
+      const btn = $("loginBtn");
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+
+      try {
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        if (data.user) await enterDashboard(data.user);
+      } catch (err) {
+        errBox.textContent = err.message || "Invalid email or password.";
+        errBox.classList.add("show");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In";
+      }
+    });
+
+    $("pwToggle").addEventListener("click", () => {
+      const inp = $("loginPassword");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      $("pwToggle").setAttribute("aria-label", show ? "Hide password" : "Show password");
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      await db.auth.signOut();
+      showAuthScreen();
+      showToast("Signed out");
+    });
+
+    /*************************************************************************
+     * 7. DRAWER & NAVIGATION
+     *************************************************************************/
+    function openDrawer() {
+      renderDrawer();
+      $("drawerBackdrop").classList.add("open");
+      $("drawer").classList.add("open");
+    }
+    function closeDrawer() {
+      $("drawerBackdrop").classList.remove("open");
+      $("drawer").classList.remove("open");
+    }
+    $("openDrawerBtn").addEventListener("click", openDrawer);
+    $("closeDrawerBtn").addEventListener("click", closeDrawer);
+    $("drawerBackdrop").addEventListener("click", closeDrawer);
+
+    function renderDrawer() {
+      const todayKey = getISTDateKey();
+      const curMonth = todayKey.slice(0, 7);
+
+      const dayMap = new Map();
+      const monthMap = new Map();
+
+      for (const m of allMeta) {
+        const dk = m.order_date;
+        if (!dk) continue;
+        const mk = dk.slice(0, 7);
+        const isPending = !m.delivered || !m.paid;
+
+        if (mk === curMonth) {
+          if (!dayMap.has(dk)) dayMap.set(dk, { count: 0, total: 0, pending: 0 });
+          const d = dayMap.get(dk);
+          d.count += 1;
+          d.total += m.grand_total;
+          if (isPending) d.pending += 1;
+        } else if (mk < curMonth) {
+          if (!monthMap.has(mk)) monthMap.set(mk, { count: 0, total: 0, paid: 0 });
+          const mo = monthMap.get(mk);
+          mo.count += 1;
+          mo.total += m.grand_total;
+          if (m.paid) mo.paid += m.grand_total;
+        }
+      }
+
+      if (!dayMap.has(todayKey)) {
+        dayMap.set(todayKey, { count: 0, total: 0, pending: 0 });
+      }
+
+      const sortedDays = Array.from(dayMap.keys()).sort((a, b) => b.localeCompare(a));
+      const sortedMonths = Array.from(monthMap.keys()).sort((a, b) => b.localeCompare(a));
+
+      let html = `<div class="drawer-sec-title">${escapeHtml(formatMonthFull(curMonth))}</div>`;
+      html += sortedDays.map(dk => {
+        const info = dayMap.get(dk);
+        const isToday = dk === todayKey;
+        const isActive = viewMode === "day" && selectedDate === dk;
+        return `
+          <button type="button" class="drawer-item ${isActive ? "active" : ""}" data-select-day="${dk}">
+            <div class="di-left">
+              <span class="di-title">${escapeHtml(formatShortDate(dk))}</span>
+              ${isToday ? `<span class="today-pill">Today</span>` : ""}
+              ${info.pending > 0 ? `<span class="pending-dot" title="${info.pending} pending"></span>` : ""}
+            </div>
+            <div class="di-right">
+              <span class="di-amt">₹${fmtINR(info.total)}</span>
+              <span class="di-cnt">${info.count} ${info.count === 1 ? "order" : "orders"}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      if (sortedMonths.length > 0) {
+        html += `<div class="drawer-sec-title" style="margin-top:8px;">Completed Months</div>`;
+        html += sortedMonths.map(mk => {
+          const info = monthMap.get(mk);
+          const isActive = viewMode === "month" && selectedMonth === mk;
+          return `
+            <button type="button" class="drawer-item ${isActive ? "active" : ""}" data-select-month="${mk}">
+              <div class="di-left">
+                <span class="di-title">${escapeHtml(formatMonthLabel(mk))}</span>
+              </div>
+              <div class="di-right">
+                <span class="di-amt">₹${fmtINR(info.total)}</span>
+                <span class="di-cnt">${info.count} ${info.count === 1 ? "order" : "orders"}</span>
+              </div>
+            </button>
+          `;
+        }).join("");
+      }
+
+      $("drawerBody").innerHTML = html;
+
+      $("drawerBody").querySelectorAll("[data-select-day]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const dk = btn.getAttribute("data-select-day");
+          closeDrawer();
+          selectDay(dk);
+        });
+      });
+      $("drawerBody").querySelectorAll("[data-select-month]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const mk = btn.getAttribute("data-select-month");
+          closeDrawer();
+          selectMonth(mk);
+        });
+      });
+
+      $("exportLabel").textContent = viewMode === "day"
+        ? `Export ${selectedDate === todayKey ? "Today" : formatShortDate(selectedDate)}`
+        : `Export ${formatMonthLabel(selectedMonth, true)}`;
+    }
+
+    function updateViewShell() {
+      const todayKey = getISTDateKey();
+      const banner = $("periodBanner");
+      if (viewMode === "day") {
+        $("dayView").classList.remove("hidden");
+        $("monthView").classList.add("hidden");
+        const isToday = selectedDate === todayKey;
+        $("lblSales").textContent = isToday ? "Today's Sales" : "Day's Sales";
+        $("headerDate").textContent = formatShortDate(selectedDate);
+        if (isToday) {
+          banner.classList.add("hidden");
+        } else {
+          banner.classList.remove("hidden");
+          $("periodTitle").textContent = formatFullDate(selectedDate);
+          $("periodSub").textContent = "Viewing saved day-wise orders";
+        }
+      } else {
+        $("dayView").classList.add("hidden");
+        $("monthView").classList.remove("hidden");
+        $("headerDate").textContent = formatMonthLabel(selectedMonth, true);
+        banner.classList.remove("hidden");
+        $("periodTitle").textContent = formatMonthFull(selectedMonth);
+        $("periodSub").textContent = "Completed month summary & day-wise breakdown";
+      }
+      renderDrawer();
+    }
+
+    async function selectDay(dateKey) {
+      viewMode = "day";
+      selectedDate = dateKey;
+      statFilter = "pending";
+      addressFilter = null;
+      searchQuery = "";
+      $("searchInput").value = "";
+      $("searchClear").classList.remove("show");
+      updateViewShell();
+      await fetchDayOrders(dateKey, true);
+    }
+
+    function selectMonth(monthKey) {
+      viewMode = "month";
+      selectedMonth = monthKey;
+      updateViewShell();
+      renderMonthView();
+    }
+
+    $("backTodayBtn").addEventListener("click", () => selectDay(getISTDateKey()));
+    $("refreshBtn").addEventListener("click", () => refreshAll(true));
+
+    /*************************************************************************
+     * 8. RENDER DAY VIEW (STATS, HOSTEL CHIPS WITH 'ALL', ORDER CARDS)
+     *************************************************************************/
+    function applyStatFilter(list) {
+      if (statFilter === "delivered") return list.filter(o => o.delivered && o.paid);
+      if (statFilter === "paid") return list.filter(o => o.paid);
+      return list.filter(o => !o.delivered || !o.paid);
+    }
+
+    function renderDayView() {
+      const pendingOrders = dayOrders.filter(o => !o.delivered || !o.paid);
+      const awaitingPay = dayOrders.filter(o => o.delivered && !o.paid).length;
+      const completedOrders = dayOrders.filter(o => o.delivered && o.paid);
+      const totalSales = dayOrders.reduce((s, o) => s + o.grand_total, 0);
+      const paidOrders = dayOrders.filter(o => o.paid);
+      const totalPaid = paidOrders.reduce((s, o) => s + o.grand_total, 0);
+
+      $("valPending").textContent = pendingOrders.length;
+      $("subPending").textContent = pendingOrders.length === 0
+        ? "All clear"
+        : `${awaitingPay} awaiting pay`;
+
+      $("valDelivered").textContent = completedOrders.length;
+      $("subDelivered").textContent = "Delivered & paid";
+
+      $("valSales").textContent = `₹${fmtINR(totalSales)}`;
+      $("subSales").textContent = `${dayOrders.length} ${dayOrders.length === 1 ? "order" : "orders"}`;
+
+      $("valPaid").textContent = `₹${fmtINR(totalPaid)}`;
+      $("subPaid").textContent = `${paidOrders.length} paid`;
+
+      $("statPending").classList.toggle("active-pending", statFilter === "pending");
+      $("statDelivered").classList.toggle("active-delivered", statFilter === "delivered");
+      $("statPaid").classList.toggle("active-paid", statFilter === "paid");
+
+      const afterStat = applyStatFilter(dayOrders);
+      const addrCounts = new Map();
+      for (const o of afterStat) {
+        const key = normalizeAddressKey(o.delivery_address);
+        addrCounts.set(key, (addrCounts.get(key) || 0) + 1);
+      }
+
+      if (addressFilter && !addrCounts.has(addressFilter)) {
+        addressFilter = null;
+      }
+
+      const chipsEl = $("addressChips");
+      const sortedKeys = Array.from(addrCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      if (afterStat.length > 0 && !isLoadingDay) {
+        chipsEl.classList.remove("hidden");
+        const allChip = `
+          <button type="button" class="addr-chip ${addressFilter === null ? "active" : ""}" data-addr="__ALL__">
+            <span>All</span>
+            <span class="chip-count">${afterStat.length}</span>
+          </button>
+        `;
+        const hostelChips = sortedKeys.map(([key, count]) => `
+          <button type="button" class="addr-chip ${addressFilter === key ? "active" : ""}" data-addr="${escapeHtml(key)}">
+            <span>${escapeHtml(key)}</span>
+            <span class="chip-count">${count}</span>
+          </button>
+        `).join("");
+        chipsEl.innerHTML = allChip + hostelChips;
+
+        chipsEl.querySelectorAll("[data-addr]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const k = btn.getAttribute("data-addr");
+            if (k === "__ALL__") addressFilter = null;
+            else addressFilter = (addressFilter === k) ? null : k;
+            renderDayView();
+          });
+        });
+      } else {
+        chipsEl.classList.add("hidden");
+        chipsEl.innerHTML = "";
+      }
+
+      const term = searchQuery.trim().toLowerCase();
+      const visible = afterStat.filter(o => {
+        if (addressFilter && normalizeAddressKey(o.delivery_address) !== addressFilter) return false;
+        if (!term) return true;
+        const normAddr = normalizeAddressKey(o.delivery_address).toLowerCase();
+        const itemsText = o.items.map(i => i.name || "").join(" ").toLowerCase();
+        return (
+          String(o.order_id || "").toLowerCase().includes(term) ||
+          String(o.customer_name || "").toLowerCase().includes(term) ||
+          cleanPhone10(o.customer_phone).includes(term) ||
+          String(o.delivery_address || "").toLowerCase().includes(term) ||
+          normAddr.includes(term) ||
+          itemsText.includes(term)
+        );
+      });
+
+      const strip = $("filterStrip");
+      const parts = [];
+      if (statFilter === "delivered") parts.push("Delivered");
+      else if (statFilter === "paid") parts.push("Payments Received");
+      if (addressFilter) parts.push(addressFilter);
+      if (term) parts.push(`"${searchQuery.trim()}"`);
+
+      if (parts.length > 0) {
+        strip.classList.remove("hidden");
+        $("filterText").innerHTML = `Showing <strong>${visible.length}</strong> &bull; ${escapeHtml(parts.join(" · "))}`;
+        $("clearFilterBtn").textContent = statFilter !== "pending" ? "Back to Pending" : "Clear filter";
+      } else {
+        strip.classList.add("hidden");
+      }
+
+      const listEl = $("ordersList");
+      if (isLoadingDay) {
+        listEl.style.display = "block";
+        listEl.innerHTML = `
+          <div class="empty-box">
+            <h3>Loading orders...</h3>
+            <p>Fetching ${selectedDate === getISTDateKey() ? "today's" : formatShortDate(selectedDate)} orders.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (visible.length === 0) {
+        listEl.style.display = "block";
+        if (statFilter === "pending" && !addressFilter && !term && completedOrders.length > 0) {
+          listEl.innerHTML = `
+            <div class="empty-box">
+              <div style="margin-bottom:10px;display:inline-flex;">${gpayTickSvg(40)}</div>
+              <h3>All orders delivered!</h3>
+              <p>${completedOrders.length} completed ${completedOrders.length === 1 ? "order is" : "orders are"} in the Delivered section.</p>
+              <button type="button" class="empty-cta" id="jumpDeliveredBtn">View Delivered (${completedOrders.length})</button>
+            </div>
+          `;
+          $("jumpDeliveredBtn").addEventListener("click", () => {
+            statFilter = "delivered";
+            addressFilter = null;
+            renderDayView();
+          });
+        } else if (addressFilter || term) {
+          listEl.innerHTML = `
+            <div class="empty-box">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <h3>No matching orders</h3>
+              <p>Try tapping All or clearing your search.</p>
+            </div>
+          `;
+        } else if (statFilter === "delivered") {
+          listEl.innerHTML = `
+            <div class="empty-box">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+              <h3>No delivered orders yet</h3>
+              <p>Orders appear here once both Delivered and Payment are completed.</p>
+            </div>
+          `;
+        } else if (statFilter === "paid") {
+          listEl.innerHTML = `
+            <div class="empty-box">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+              <h3>No payments received yet</h3>
+              <p>Orders marked as paid will appear here.</p>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = `
+            <div class="empty-box">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              <h3>No orders yet</h3>
+              <p>${selectedDate === getISTDateKey() ? "New orders placed on the website will appear here live." : "No orders were recorded on this date."}</p>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      listEl.style.display = "grid";
+      listEl.innerHTML = visible.map(renderOrderCard).join("");
+    }
+
+    function renderOrderCard(o) {
+      const isCompleted = o.delivered && o.paid;
+      const isPayDue = o.delivered && !o.paid;
+      const phone10 = cleanPhone10(o.customer_phone);
+      const addrKey = normalizeAddressKey(o.delivery_address);
+      const isBusy = busyOrderIds.has(o.id);
+
+      const pillHtml = isCompleted
+        ? `<span class="status-pill done">${gpayTickSvg(14)} Delivered</span>`
+        : isPayDue
+          ? `<span class="status-pill pay-due">Pay Due</span>`
+          : `<span class="status-pill pending">Pending</span>`;
+
+      const step1Class = o.delivered ? "done" : "active";
+      const step2Class = o.paid ? "done" : (o.delivered ? "active" : "");
+
+      const deliverBtnHtml = o.delivered
+        ? `<button type="button" class="act-btn deliver is-done" data-action="deliver" data-sound="none" data-id="${o.id}" ${isBusy ? "disabled" : ""}>
+             ${gpayTickSvg(17)}
+             <span>Delivered</span>
+           </button>`
+        : `<button type="button" class="act-btn deliver" data-action="deliver" data-sound="none" data-id="${o.id}" ${isBusy ? "disabled" : ""}>
+             ${circleTickOutlineSvg(16, "#FFFFFF")}
+             <span>Mark Delivered</span>
+           </button>`;
+
+      let payBtnHtml = "";
+      if (o.paid) {
+        payBtnHtml = `<button type="button" class="act-btn pay is-paid" data-action="pay" data-id="${o.id}" ${isBusy ? "disabled" : ""}>
+          ${gpayTickSvg(17)}
+          <span>Paid</span>
+        </button>`;
+      } else if (!o.delivered) {
+        payBtnHtml = `<button type="button" class="act-btn pay locked" data-action="pay-locked" data-sound="none" data-id="${o.id}">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>₹ Payment</span>
+        </button>`;
+      } else {
+        payBtnHtml = `<button type="button" class="act-btn pay" data-action="pay" data-id="${o.id}" ${isBusy ? "disabled" : ""}>
+          <span>₹ Payment</span>
+        </button>`;
+      }
+
+      return `
+        <article class="order-card ${isCompleted ? "completed" : ""}">
+          <div class="order-head">
+            <div>
+              <div class="order-id">${escapeHtml(o.order_id)}</div>
+              <div class="order-time">${escapeHtml(o.order_time)}</div>
+            </div>
+            ${pillHtml}
+          </div>
+
+          <div class="cust-box">
+            <div class="cust-name-row">
+              <span class="cust-name">${escapeHtml(o.customer_name)}</span>
+              <span class="cust-phone">${escapeHtml(phone10)}</span>
+            </div>
+            <div class="cust-addr-row">
+              <span>${escapeHtml(o.delivery_address)}</span>
+              <span class="addr-tag">${escapeHtml(addrKey)}</span>
+            </div>
+          </div>
+
+          <div class="items-box">
+            ${o.items.map(it => {
+              const diet = it.diet === "veg" ? "veg" : it.diet === "egg" ? "egg" : "nonveg";
+              const lineTotal = it.lineTotal ?? (Number(it.price || 0) * Number(it.qty || 1));
+              return `
+                <div class="item-row">
+                  <div class="item-left">
+                    <span class="diet-badge ${diet}"></span>
+                    <span class="item-title">${escapeHtml(it.name)} <span class="qty">&times; ${it.qty}</span></span>
+                  </div>
+                  <span class="item-amt">₹${fmtINR(lineTotal)}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="bill-box">
+            <div class="bill-line"><span>Item Total</span><span>₹${fmtINR(o.item_total)}</span></div>
+            <div class="bill-line"><span>Delivery Fee</span><span>₹${fmtINR(o.delivery_fee)}</span></div>
+            <div class="bill-line total">
+              <span>Grand Total</span>
+              <span class="${o.paid ? "amt-paid" : "amt-unpaid"}">₹${fmtINR(o.grand_total)}</span>
+            </div>
+          </div>
+
+          <!-- Simple status bar below Grand Total -->
+          <div class="stepper" aria-label="Order status">
+            <span class="step-item ${step1Class}">
+              ${o.delivered ? gpayTickSvg(17) : stepDotSvg(17, true)}
+              <span>Delivered</span>
+            </span>
+            <span class="step-line ${o.delivered ? "done" : ""}"></span>
+            <span class="step-item ${step2Class}">
+              ${o.paid ? gpayTickSvg(17) : stepDotSvg(17, o.delivered)}
+              <span>₹ Payment</span>
+            </span>
+          </div>
+
+          <div class="actions-row">
+            ${deliverBtnHtml}
+            ${payBtnHtml}
+            <div class="actions-utility">
+              <a href="tel:${escapeHtml(phone10)}" class="act-btn call" title="Call ${escapeHtml(phone10)}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span>Call</span>
+              </a>
+              <button type="button" class="act-btn del" data-action="delete" data-sound="delete" data-id="${o.id}" title="Delete order" aria-label="Delete order" ${isBusy ? "disabled" : ""}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    document.querySelectorAll("button.stat-card[data-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const f = btn.getAttribute("data-filter");
+        if (f === "pending") {
+          statFilter = "pending";
+        } else {
+          statFilter = (statFilter === f) ? "pending" : f;
+        }
+        addressFilter = null;
+        renderDayView();
+      });
+    });
+
+    $("clearFilterBtn").addEventListener("click", () => {
+      statFilter = "pending";
+      addressFilter = null;
+      searchQuery = "";
+      $("searchInput").value = "";
+      $("searchClear").classList.remove("show");
+      renderDayView();
+    });
+
+    $("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      $("searchClear").classList.toggle("show", Boolean(searchQuery));
+      renderDayView();
+    });
+    $("searchClear").addEventListener("click", () => {
+      searchQuery = "";
+      $("searchInput").value = "";
+      $("searchClear").classList.remove("show");
+      renderDayView();
+    });
+
+    $("ordersList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const action = btn.getAttribute("data-action");
+      const id = Number(btn.getAttribute("data-id"));
+      const order = dayOrders.find(o => o.id === id);
+      if (!order) return;
+
+      if (action === "pay-locked") {
+        playSound("locked");
+        showToast("First mark the order as Delivered");
+        return;
+      }
+      if (action === "deliver") {
+        toggleDelivered(order);
+      } else if (action === "pay") {
+        openPayModal(order);
+      } else if (action === "delete") {
+        openDeleteModal(order);
+      }
+    });
+
+    async function toggleDelivered(order) {
+      if (order.delivered && order.paid) {
+        playSound("locked");
+        showToast("Mark payment as unpaid first");
+        return;
+      }
+      const nextVal = !order.delivered;
+      busyOrderIds.add(order.id);
+      renderDayView();
+
+      try {
+        const { error } = await db
+          .from("orders")
+          .update({ delivered: nextVal })
+          .eq("id", order.id);
+        if (error) throw error;
+
+        order.delivered = nextVal;
+        const m = allMeta.find(x => x.id === order.id);
+        if (m) m.delivered = nextVal;
+
+        playSound(nextVal ? "deliver" : "tap");
+        showToast(nextVal ? `${order.order_id} delivered — collect ₹${fmtINR(order.grand_total)}` : `${order.order_id} marked pending`);
+      } catch (err) {
+        playSound("locked");
+        showToast(err.message || "Update failed");
+      } finally {
+        busyOrderIds.delete(order.id);
+        renderDayView();
+        renderDrawer();
+      }
+    }
+
+    /*************************************************************************
+     * 9. COMPLETED MONTH SUMMARY VIEW
+     *************************************************************************/
+    function renderMonthView() {
+      const rows = allMeta.filter(m => m.order_date && m.order_date.startsWith(selectedMonth));
+      const totalOrders = rows.length;
+      const totalRevenue = rows.reduce((s, r) => s + r.grand_total, 0);
+      const paidTotal = rows.filter(r => r.paid).reduce((s, r) => s + r.grand_total, 0);
+      const unpaidTotal = totalRevenue - paidTotal;
+      const avgOrder = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
+      const collectionPct = totalRevenue > 0 ? Math.round((paidTotal / totalRevenue) * 100) : 0;
+
+      const byDay = new Map();
+      for (const r of rows) {
+        if (!byDay.has(r.order_date)) byDay.set(r.order_date, { count: 0, total: 0, paid: 0, completed: 0 });
+        const d = byDay.get(r.order_date);
+        d.count += 1;
+        d.total += r.grand_total;
+        if (r.paid) d.paid += r.grand_total;
+        if (r.delivered && r.paid) d.completed += 1;
+      }
+      const sortedDays = Array.from(byDay.keys()).sort((a, b) => b.localeCompare(a));
+
+      $("monthView").innerHTML = `
+        <div class="month-card">
+          <h3>${escapeHtml(formatMonthFull(selectedMonth))} Overview</h3>
+          <div class="month-kpis">
+            <div class="kpi"><span>Total Revenue</span><strong>₹${fmtINR(totalRevenue)}</strong></div>
+            <div class="kpi"><span>Payments Received</span><strong class="green">₹${fmtINR(paidTotal)}</strong></div>
+            <div class="kpi"><span>Unpaid Balance</span><strong class="${unpaidTotal > 0 ? "red" : ""}">₹${fmtINR(unpaidTotal)}</strong></div>
+            <div class="kpi"><span>Total Orders</span><strong>${totalOrders}</strong></div>
+            <div class="kpi"><span>Avg Order Value</span><strong>₹${fmtINR(avgOrder)}</strong></div>
+            <div class="kpi"><span>Collection Rate</span><strong class="${collectionPct === 100 ? "green" : ""}">${collectionPct}%</strong></div>
+          </div>
+        </div>
+
+        <div class="month-card">
+          <h3>Day-wise Breakdown</h3>
+          <div class="breakdown-list">
+            ${sortedDays.length === 0 ? `<p style="font-size:13px;color:var(--text-2);padding:10px 0;">No orders in this month.</p>` : sortedDays.map(dk => {
+              const d = byDay.get(dk);
+              return `
+                <button type="button" class="breakdown-row" data-open-day="${dk}">
+                  <div class="bd-left">
+                    <strong>${escapeHtml(formatFullDate(dk))}</strong>
+                    <span>${d.count} ${d.count === 1 ? "order" : "orders"} &bull; ${d.completed} delivered</span>
+                  </div>
+                  <div class="bd-right">
+                    <div>
+                      <strong>₹${fmtINR(d.total)}</strong>
+                      <span>Paid ₹${fmtINR(d.paid)}</span>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-3);"><polyline points="9 18 15 12 9 6"/></svg>
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+
+      $("monthView").querySelectorAll("[data-open-day]").forEach(btn => {
+        btn.addEventListener("click", () => selectDay(btn.getAttribute("data-open-day")));
+      });
+    }
+
+    /*************************************************************************
+     * 10. RAZORPAY-STYLE PAYMENT MODAL
+     *************************************************************************/
+    function openPayModal(order) {
+      activePayOrder = order;
+      activePayMode = "UPI";
+      $("payModalOrderId").textContent = order.order_id;
+      $("payModalCustomer").textContent = order.customer_name;
+      $("payModalAmount").textContent = `₹${fmtINR(order.grand_total)}`;
+      renderPayModalBody();
+      $("payModalBackdrop").classList.add("open");
+    }
+
+    function closePayModal() {
+      $("payModalBackdrop").classList.remove("open");
+      activePayOrder = null;
+    }
+
+    $("closePayModalBtn").addEventListener("click", closePayModal);
+    $("payModalBackdrop").addEventListener("click", (e) => {
+      if (e.target === $("payModalBackdrop")) closePayModal();
+    });
+
+    function renderPayModalBody() {
+      const o = activePayOrder;
+      if (!o) return;
+      const body = $("payModalBody");
+
+      if (o.paid) {
+        body.innerHTML = `
+          <div style="padding:6px 0 4px;">
+            <div style="display:inline-flex;margin-bottom:8px;">${gpayTickSvg(54)}</div>
+            <h4 style="font-size:16px;font-weight:800;color:var(--success-dark);">Payment Received</h4>
+          </div>
+          <div class="receipt-rows">
+            <div class="receipt-row"><span>Order ID</span><strong class="mono">${escapeHtml(o.order_id)}</strong></div>
+            <div class="receipt-row"><span>Customer</span><strong>${escapeHtml(o.customer_name)}</strong></div>
+            <div class="receipt-row"><span>Amount Paid</span><strong>₹${fmtINR(o.grand_total)}</strong></div>
+            <div class="receipt-row"><span>Payment Mode</span><strong>${escapeHtml(o.payment_mode || "UPI")}</strong></div>
+            <div class="receipt-row"><span>Paid At</span><strong>${escapeHtml(formatISTTimestamp(o.paid_at))}</strong></div>
+          </div>
+          <button type="button" class="btn-primary" style="background:var(--rzp);" id="receiptDoneBtn">Done</button>
+          <button type="button" class="unpaid-btn" id="markUnpaidBtn">Mark as Unpaid</button>
+        `;
+        $("receiptDoneBtn").addEventListener("click", closePayModal);
+        $("markUnpaidBtn").addEventListener("click", () => handleMarkUnpaid(o));
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="mode-toggle" role="tablist">
+          <button type="button" class="mode-btn ${activePayMode === "UPI" ? "active" : ""}" id="modeUpiBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M20 20h-3M14 20v.01"/></svg>
+            UPI QR
+          </button>
+          <button type="button" class="mode-btn ${activePayMode === "Cash" ? "active" : ""}" id="modeCashBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+            Cash
+          </button>
+        </div>
+
+        ${activePayMode === "UPI" ? `
+          <div class="qr-frame" id="qrContainer"></div>
+          <p class="qr-hint">Scan with any UPI app to pay <strong>₹${fmtINR(o.grand_total)}</strong></p>
+          <button type="button" class="upi-copy-btn" id="copyUpiBtn" title="Copy UPI ID">
+            <span>${UPI_ID}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        ` : `
+          <div class="cash-panel">
+            <div class="cash-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+            </div>
+            <h4>Collect ₹${fmtINR(o.grand_total)} Cash</h4>
+            <p>Confirm after receiving cash from <strong>${escapeHtml(o.customer_name)}</strong> for ${escapeHtml(o.order_id)}.</p>
+          </div>
+        `}
+
+        <button type="button" class="mark-paid-btn" id="markPaidBtn" data-sound="none">
+          ${gpayTickWhiteSvg(19)}
+          <span>Mark ₹${fmtINR(o.grand_total)} as Paid</span>
+        </button>
+      `;
+
+      $("modeUpiBtn").addEventListener("click", () => { activePayMode = "UPI"; renderPayModalBody(); });
+      $("modeCashBtn").addEventListener("click", () => { activePayMode = "Cash"; renderPayModalBody(); });
+      $("markPaidBtn").addEventListener("click", () => handleMarkPaid(o));
+
+      if (activePayMode === "UPI") {
+        const qrEl = $("qrContainer");
+        const upiUri = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${encodeURIComponent(Number(o.grand_total).toFixed(2))}&cu=INR&tn=${encodeURIComponent("Order " + o.order_id)}`;
+        if (window.QRCode) {
+          try {
+            new window.QRCode(qrEl, {
+              text: upiUri,
+              width: 184,
+              height: 184,
+              colorDark: "#0F172A",
+              colorLight: "#FFFFFF",
+              correctLevel: window.QRCode.CorrectLevel.M
+            });
+          } catch (e) {
+            qrEl.innerHTML = `<span style="font-size:12px;color:var(--text-2);padding:12px;">QR unavailable offline.<br/>Copy UPI ID below.</span>`;
+          }
+        } else {
+          qrEl.innerHTML = `<span style="font-size:12px;color:var(--text-2);padding:12px;">QR unavailable offline.<br/>Copy UPI ID below.</span>`;
+        }
+
+        $("copyUpiBtn").addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(UPI_ID);
+            showToast(`Copied ${UPI_ID}`);
+          } catch (e) {
+            showToast(UPI_ID);
+          }
+        });
+      }
+    }
+
+    async function handleMarkPaid(order) {
+      const btn = $("markPaidBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+      const paidAt = new Date().toISOString();
+
+      try {
+        const { error } = await db
+          .from("orders")
+          .update({ paid: true, payment_mode: activePayMode, paid_at: paidAt })
+          .eq("id", order.id);
+        if (error) throw error;
+
+        order.paid = true;
+        order.payment_mode = activePayMode;
+        order.paid_at = paidAt;
+        const m = allMeta.find(x => x.id === order.id);
+        if (m) m.paid = true;
+
+        playSound("paid");
+        renderDayView();
+        renderDrawer();
+
+        $("payModalBody").innerHTML = `
+          <div class="paid-anim">
+            <svg viewBox="0 0 96 96" aria-hidden="true">
+              <circle class="ring" cx="48" cy="48" r="44"/>
+              <circle class="disc" cx="48" cy="48" r="36"/>
+              <path class="tick" d="M32 49l11 11 22-23"/>
+            </svg>
+            <h4 style="font-size:18px;font-weight:800;margin-bottom:4px;">Payment Recorded!</h4>
+            <p style="font-size:13px;color:var(--text-2);">₹${fmtINR(order.grand_total)} via ${escapeHtml(activePayMode)} &bull; Moved to Delivered.</p>
+          </div>
+        `;
+        setTimeout(() => {
+          if (activePayOrder && activePayOrder.id === order.id) closePayModal();
+          showToast(`${order.order_id} moved to Delivered`);
+        }, 1050);
+      } catch (err) {
+        playSound("locked");
+        showToast(err.message || "Could not mark as paid");
+        renderPayModalBody();
+      }
+    }
+
+    async function handleMarkUnpaid(order) {
+      const btn = $("markUnpaidBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "Updating..."; }
+      try {
+        const { error } = await db
+          .from("orders")
+          .update({ paid: false, payment_mode: null, paid_at: null })
+          .eq("id", order.id);
+        if (error) throw error;
+
+        order.paid = false;
+        order.payment_mode = null;
+        order.paid_at = null;
+        const m = allMeta.find(x => x.id === order.id);
+        if (m) m.paid = false;
+
+        renderDayView();
+        renderDrawer();
+        closePayModal();
+        showToast(`${order.order_id} moved back to Pending`);
+      } catch (err) {
+        playSound("locked");
+        showToast(err.message || "Could not update payment");
+        if (btn) { btn.disabled = false; btn.textContent = "Mark as Unpaid"; }
+      }
+    }
+
+    /*************************************************************************
+     * 11. DELETE MODAL
+     *************************************************************************/
+    function openDeleteModal(order) {
+      pendingDeleteOrder = order;
+      $("deleteModalTitle").textContent = `Delete ${order.order_id}?`;
+      $("deleteModalDesc").textContent = `Remove ${order.customer_name}'s order (₹${fmtINR(order.grand_total)}) permanently from Supabase?`;
+      $("deleteModalBackdrop").classList.add("open");
+    }
+
+    function closeDeleteModal() {
+      $("deleteModalBackdrop").classList.remove("open");
+      pendingDeleteOrder = null;
+    }
+
+    $("cancelDeleteBtn").addEventListener("click", closeDeleteModal);
+    $("deleteModalBackdrop").addEventListener("click", (e) => {
+      if (e.target === $("deleteModalBackdrop")) closeDeleteModal();
+    });
+
+    $("confirmDeleteBtn").addEventListener("click", async () => {
+      const order = pendingDeleteOrder;
+      if (!order) return;
+      const btn = $("confirmDeleteBtn");
+      btn.disabled = true;
+      btn.textContent = "Deleting...";
+
+      try {
+        const { error } = await db.from("orders").delete().eq("id", order.id);
+        if (error) throw error;
+
+        allMeta = allMeta.filter(m => m.id !== order.id);
+        dayOrders = dayOrders.filter(o => o.id !== order.id);
+        renderDayView();
+        renderDrawer();
+        closeDeleteModal();
+        showToast(`Deleted ${order.order_id}`);
+      } catch (err) {
+        playSound("locked");
+        showToast(err.message || "Delete failed");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Delete";
+      }
+    });
+
+    /*************************************************************************
+     * 12. EXPORT CSV & PDF
+     *************************************************************************/
+    async function getExportPayload() {
+      if (viewMode === "day") {
+        return {
+          rows: dayOrders,
+          periodLabel: formatFullDate(selectedDate),
+          fileSlug: selectedDate
+        };
+      }
+      const start = `${selectedMonth}-01`;
+      const [y, m] = selectedMonth.split("-").map(Number);
+      const lastDay = new Date(y, m, 0).getDate();
+      const end = `${selectedMonth}-${String(lastDay).padStart(2, "0")}`;
+      const { data, error } = await db
+        .from("orders")
+        .select("*")
+        .gte("order_date", start)
+        .lte("order_date", end)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return {
+        rows: (data || []).map(normalizeOrderRow),
+        periodLabel: formatMonthFull(selectedMonth),
+        fileSlug: selectedMonth
+      };
+    }
+
+    $("exportCsvBtn").addEventListener("click", async () => {
+      closeDrawer();
+      try {
+        if (viewMode === "month") showToast("Preparing monthly CSV...");
+        const { rows, fileSlug } = await getExportPayload();
+        if (rows.length === 0) { showToast("No orders to export"); return; }
+
+        const csvEsc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const header = ["Order ID", "Date", "Time", "Customer", "Phone", "Address", "Hostel", "Items", "Item Total", "Delivery Fee", "Grand Total", "Delivered", "Paid", "Payment Mode"];
+        const lines = [header.map(csvEsc).join(",")];
+        rows.forEach(o => {
+          const itemsStr = o.items.map(i => `${i.name} x${i.qty}`).join("; ");
+          lines.push([
+            o.order_id, o.order_date, o.order_time, o.customer_name, cleanPhone10(o.customer_phone),
+            o.delivery_address, normalizeAddressKey(o.delivery_address), itemsStr,
+            o.item_total, o.delivery_fee, o.grand_total,
+            o.delivered ? "Yes" : "No", o.paid ? "Yes" : "No", o.payment_mode || ""
+          ].map(csvEsc).join(","));
+        });
+
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `promila-orders-${fileSlug}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${rows.length} orders (CSV)`);
+      } catch (err) {
+        showToast(err.message || "CSV export failed");
+      }
+    });
+
+    $("exportPdfBtn").addEventListener("click", async () => {
+      closeDrawer();
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("PDF library unavailable offline — use CSV");
+        return;
+      }
+      try {
+        showToast("Generating PDF report...");
+        const { rows, periodLabel, fileSlug } = await getExportPayload();
+        if (rows.length === 0) { showToast("No orders to export"); return; }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const margin = 12;
+
+        doc.setFillColor(226, 55, 68);
+        doc.rect(0, 0, pageW, 24, "F");
+        doc.setTextColor(255, 255, 255);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(15);
+        doc.text("PROMILA RESTAURANT", margin, 11);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        doc.text(`Order Report  |  ${periodLabel}`, margin, 17.5);
+        doc.setFontSize(9);
+        doc.text(`Generated: ${formatISTTimestamp(new Date().toISOString())}`, pageW - margin, 14, { align: "right" });
+
+        const totalOrders = rows.length;
+        const completed = rows.filter(o => o.delivered && o.paid).length;
+        const pending = totalOrders - completed;
+        const totalSales = rows.reduce((s, o) => s + o.grand_total, 0);
+        const totalPaid = rows.filter(o => o.paid).reduce((s, o) => s + o.grand_total, 0);
+        const unpaid = totalSales - totalPaid;
+
+        const kpis = [
+          { label: "TOTAL ORDERS", val: String(totalOrders), sub: `${completed} delivered, ${pending} pending` },
+          { label: "TOTAL SALES", val: `Rs. ${fmtINR(totalSales)}`, sub: "Includes delivery fee" },
+          { label: "PAYMENTS RECEIVED", val: `Rs. ${fmtINR(totalPaid)}`, sub: `${rows.filter(o => o.paid).length} paid orders` },
+          { label: "UNPAID BALANCE", val: `Rs. ${fmtINR(unpaid)}`, sub: `${rows.filter(o => !o.paid).length} unpaid orders` }
+        ];
+        const gap = 4;
+        const boxW = (pageW - margin * 2 - gap * 3) / 4;
+        const boxY = 29;
+        const boxH = 18;
+
+        kpis.forEach((k, i) => {
+          const x = margin + i * (boxW + gap);
+          doc.setFillColor(248, 249, 250);
+          doc.setDrawColor(228, 231, 235);
+          doc.roundedRect(x, boxY, boxW, boxH, 2.5, 2.5, "FD");
+          doc.setTextColor(100, 105, 112);
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(7.5);
+          doc.text(k.label, x + 3.5, boxY + 5.2);
+          doc.setTextColor(28, 28, 28);
+          doc.setFontSize(12);
+          doc.text(k.val, x + 3.5, boxY + 11.4);
+          doc.setTextColor(125, 132, 140);
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(7);
+          doc.text(k.sub, x + 3.5, boxY + 15.6);
+        });
+
+        const body = rows.map((o, idx) => {
+          const status = (o.delivered && o.paid) ? "Delivered" : (o.delivered ? "Pay Due" : "Pending");
+          const payStr = o.paid ? `Paid (${o.payment_mode || "UPI"})` : "Unpaid";
+          const itemsStr = o.items.map(i => `${i.name} x${i.qty}`).join("\n");
+          const timeLabel = viewMode === "month" ? o.order_time : (o.order_time.split(" ").slice(1).join(" ") || o.order_time);
+          return [
+            String(idx + 1),
+            o.order_id,
+            timeLabel,
+            o.customer_name,
+            cleanPhone10(o.customer_phone),
+            `${normalizeAddressKey(o.delivery_address)} - ${o.delivery_address}`,
+            itemsStr,
+            `Rs. ${fmtINR(o.grand_total)}`,
+            status,
+            payStr
+          ];
+        });
+
+        doc.autoTable({
+          startY: 52,
+          margin: { left: margin, right: margin, bottom: 14 },
+          head: [["#", "Order ID", "Time", "Customer", "Phone", "Address", "Items", "Total", "Status", "Payment"]],
+          body,
+          foot: [["", "", "", "", "", "", "TOTAL", `Rs. ${fmtINR(totalSales)}`, "", `Paid: Rs. ${fmtINR(totalPaid)}`]],
+          theme: "grid",
+          styles: {
+            font: "helvetica",
+            fontSize: 8.2,
+            cellPadding: 2.5,
+            textColor: [28, 28, 28],
+            lineColor: [228, 231, 235],
+            lineWidth: 0.2,
+            valign: "top"
+          },
+          headStyles: {
+            fillColor: [28, 28, 28],
+            textColor: [255, 255, 255],
+            fontStyle: "bold",
+            fontSize: 8.2
+          },
+          footStyles: {
+            fillColor: [244, 245, 247],
+            textColor: [28, 28, 28],
+            fontStyle: "bold",
+            fontSize: 8.5
+          },
+          alternateRowStyles: {
+            fillColor: [250, 251, 252]
+          },
+          columnStyles: {
+            0: { cellWidth: 8, halign: "center" },
+            1: { cellWidth: 26, fontStyle: "bold" },
+            2: { cellWidth: viewMode === "month" ? 30 : 20 },
+            3: { cellWidth: 28 },
+            4: { cellWidth: 23 },
+            5: { cellWidth: 38 },
+            6: { cellWidth: "auto" },
+            7: { cellWidth: 22, halign: "right", fontStyle: "bold" },
+            8: { cellWidth: 19, halign: "center" },
+            9: { cellWidth: 26, halign: "center" }
+          },
+          didDrawPage: (data) => {
+            doc.setFontSize(8);
+            doc.setTextColor(135, 142, 150);
+            doc.text("Promila Restaurant | Automated Order Report", margin, pageH - 6);
+            const pageCount = doc.internal.getNumberOfPages();
+            doc.text(`Page ${data.pageNumber} of ${pageCount}`, pageW - margin, pageH - 6, { align: "right" });
+          }
+        });
+
+        doc.save(`promila-orders-${fileSlug}.pdf`);
+        showToast(`Exported ${rows.length} orders (PDF)`);
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || "PDF export failed");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if ($("deleteModalBackdrop").classList.contains("open")) { closeDeleteModal(); return; }
+      if ($("payModalBackdrop").classList.contains("open")) { closePayModal(); return; }
+      if ($("drawer").classList.contains("open")) { closeDrawer(); return; }
+    });
+
+    /*************************************************************************
+     * 13. BOOT
+     *************************************************************************/
+    updateSoundUI();
+
+    (async () => {
+      try {
+        const { data: { session } } = await db.auth.getSession();
+        if (session && session.user) {
+          await enterDashboard(session.user);
+        } else {
+          showAuthScreen();
+        }
+      } catch (err) {
+        console.error(err);
+        showAuthScreen();
+      }
+
+      db.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT") {
+          showAuthScreen();
+        } else if (event === "SIGNED_IN" && session && session.user && currentUserId !== session.user.id) {
+          enterDashboard(session.user);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
