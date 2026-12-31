@@ -8,25 +8,26 @@
   <title>Promila Restaurant Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
-      --bg: #F5F6F8;
+      --font-sans: 'Okra', 'Figtree', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, sans-serif;
+      --bg: #FFFFFF;
       --surface: #FFFFFF;
-      --surface-soft: #F8F9FA;
+      --surface-soft: #F8F8F8;
       --primary: #E23744;
       --primary-dark: #CB202D;
       --primary-light: #FDECEE;
-      --rzp: #0F172A;
       --text: #1C1C1C;
-      --text-2: #646970;
-      --text-3: #8E959E;
-      --border: #E8EAED;
-      --border-strong: #D5D9DF;
+      --text-2: #696969;
+      --text-3: #9C9C9C;
+      --border: #E8E8E8;
+      --border-strong: #D4D4D8;
       --veg: #267E3E;
       --nonveg: #B8312F;
       --egg: #E59819;
@@ -39,27 +40,29 @@
       --blue-bg: #EFF6FF;
       --danger: #DC2626;
       --danger-bg: #FEE2E2;
-      --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.05), 0 1px 2px rgba(16, 24, 40, 0.03);
-      --shadow-md: 0 10px 28px rgba(16, 24, 40, 0.14);
-      --radius: 16px;
+      --shadow-sm: 0 1px 4px rgba(28, 28, 28, 0.06);
+      --shadow-md: 0 12px 32px rgba(28, 28, 28, 0.14);
+      --radius: 14px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
       min-height: 100vh;
       min-height: 100dvh;
       overflow-x: hidden;
+      background: #FFFFFF;
     }
     button, input { font-family: inherit; }
-    .mono { font-family: 'JetBrains Mono', monospace; }
+    .mono { font-family: inherit; font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
 
     /* ---------- Auth Screen ---------- */
@@ -70,7 +73,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: radial-gradient(circle at top right, #FFEDEE 0%, #F5F6F8 55%);
+      background: #FFFFFF;
     }
     .auth-card {
       width: 100%;
@@ -147,6 +150,8 @@
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-primary:active { transform: scale(0.99); }
     .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-success { background: var(--success); }
+    .btn-success:hover { background: var(--success-dark); }
     .auth-foot { margin-top: 16px; font-size: 11.5px; color: var(--text-3); }
 
     /* ---------- Top Header ---------- */
@@ -154,7 +159,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
@@ -245,10 +250,64 @@
 
     .topbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
-    @media (max-width: 375px) {
-      .brand-mini svg { width: 28px; height: 28px; }
-      .brand-titles h1 { font-size: 13.5px; }
-      .icon-btn { width: 35px; height: 35px; border-radius: 10px; }
+    .kot-btn {
+      height: 38px;
+      padding: 0 9px 0 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: background .15s, border-color .15s, color .15s, transform .08s;
+    }
+    .kot-btn:hover { background: var(--surface-soft); }
+    .kot-btn:active { transform: scale(0.95); }
+    .kot-btn .kot-badge {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #F4F4F5;
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .kot-btn.has-items {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(226, 55, 68, 0.24);
+    }
+    .kot-btn.has-items:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+    .kot-btn.has-items .kot-badge {
+      background: #fff;
+      color: var(--primary-dark);
+    }
+
+    @media (max-width: 420px) {
+      .topbar-inner { padding: 9px 10px; gap: 6px; }
+      .topbar-left { gap: 6px; }
+      .topbar-right { gap: 5px; }
+      .brand-mini { gap: 6px; }
+      .brand-mini svg { width: 26px; height: 26px; }
+      .brand-titles h1 { font-size: 13px; }
+      .brand-meta { font-size: 10.5px; gap: 4px; }
+      .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
+      .kot-btn { height: 34px; padding: 0 7px 0 9px; font-size: 11.5px; gap: 5px; border-radius: 10px; }
+      .kot-btn svg { display: none; }
+      .kot-btn .kot-badge { min-width: 18px; height: 18px; font-size: 10.5px; padding: 0 4px; }
     }
 
     /* ---------- Main Container ---------- */
@@ -294,22 +353,22 @@
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
     @media (min-width: 640px) {
-      .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
     }
     .stat-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 13px 13px 11px;
+      padding: 11px 12px 10px;
       text-align: left;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       min-width: 0;
     }
     button.stat-card {
@@ -322,6 +381,7 @@
     div.stat-card.static-card {
       cursor: default;
       user-select: text;
+      background: #FFFFFF;
     }
 
     .stat-top {
@@ -345,9 +405,10 @@
       flex-shrink: 0;
     }
     .stat-val {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.025em;
+      font-size: 21px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
       line-height: 1.15;
       color: var(--text);
       white-space: nowrap;
@@ -393,20 +454,20 @@
     .search-box {
       display: flex;
       align-items: center;
-      background: var(--surface);
+      background: #F8F8F8;
       border: 1px solid var(--border);
-      border-radius: 13px;
+      border-radius: 12px;
       padding: 0 12px;
-      height: 44px;
-      box-shadow: var(--shadow-sm);
+      height: 42px;
       margin-bottom: 10px;
-      transition: border-color .15s, box-shadow .15s;
+      transition: border-color .15s, box-shadow .15s, background .15s;
     }
     .search-box:focus-within {
+      background: #FFFFFF;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(226, 55, 68, 0.10);
     }
-    .search-box svg { color: var(--text-3); flex-shrink: 0; }
+    .search-box svg { color: var(--primary); flex-shrink: 0; }
     .search-box input {
       flex: 1;
       min-width: 0;
@@ -422,7 +483,7 @@
       height: 24px;
       border-radius: 50%;
       border: none;
-      background: #E5E7EB;
+      background: #ECECEE;
       color: var(--text-2);
       display: none;
       align-items: center;
@@ -469,7 +530,7 @@
       height: 20px;
       padding: 0 6px;
       border-radius: 999px;
-      background: var(--bg);
+      background: #F4F4F5;
       color: var(--text-2);
       font-size: 11px;
       font-weight: 800;
@@ -478,9 +539,10 @@
       justify-content: center;
     }
     .addr-chip.active {
-      background: var(--text);
-      border-color: var(--text);
+      background: var(--primary);
+      border-color: var(--primary);
       color: #fff;
+      box-shadow: 0 2px 6px rgba(226, 55, 68, 0.20);
     }
     .addr-chip.active .chip-count {
       background: rgba(255, 255, 255, 0.22);
@@ -519,25 +581,25 @@
     .orders-list {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 11px;
+      gap: 10px;
     }
     @media (min-width: 780px) {
-      .orders-list { grid-template-columns: repeat(2, 1fr); align-items: start; gap: 13px; }
+      .orders-list { grid-template-columns: repeat(2, 1fr); align-items: start; gap: 14px; }
     }
 
     .order-card {
-      background: var(--surface);
+      background: #FFFFFF;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 12px 13px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 8px;
       min-width: 0;
     }
     .order-card.completed {
-      border-color: #CFECE0;
+      border-color: #D2EEDD;
     }
     .order-head {
       display: flex;
@@ -548,7 +610,7 @@
     }
     .order-head > div { min-width: 0; }
     .order-id {
-      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
       font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.02em;
@@ -599,7 +661,7 @@
       word-break: break-word;
     }
     .cust-phone {
-      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
       font-size: 12.5px;
       color: var(--text-2);
       font-weight: 600;
@@ -619,12 +681,12 @@
     .cust-addr-row > span:first-child { word-break: break-word; min-width: 0; }
     .addr-tag {
       display: inline-block;
-      background: #F1F3F5;
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: #FDECEE;
+      color: var(--primary-dark);
+      border: 1px solid #FAD4D8;
       font-size: 10.5px;
-      font-weight: 800;
-      padding: 2px 7px;
+      font-weight: 700;
+      padding: 1.5px 7px;
       border-radius: 6px;
       white-space: nowrap;
       flex-shrink: 0;
@@ -634,10 +696,10 @@
     .items-box {
       border-top: 1px dashed var(--border);
       border-bottom: 1px dashed var(--border);
-      padding: 10px 0;
+      padding: 8px 0;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 5px;
     }
     .item-row {
       display: flex;
@@ -708,60 +770,73 @@
     .step-line {
       flex: 1;
       height: 1.5px;
-      background: #E2E5E9;
+      background: #E5E7EB;
       border-radius: 2px;
     }
     .step-line.done { background: var(--success); }
 
-    /* Responsive Action Buttons (mobile-first 2-row, single-row on wider screens) */
+    /* Single-row Action Buttons: [Call] [Mark Delivered] [₹ Payment] [Delete] */
     .actions-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 2px;
-    }
-    .actions-utility {
-      grid-column: 1 / -1;
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      min-width: 0;
     }
     .act-btn {
-      height: 41px;
-      border-radius: 11px;
-      font-size: 13px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 12.5px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
       text-decoration: none;
-      border: 1px solid var(--border-strong);
-      background: #fff;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
       color: var(--text);
-      padding: 0 12px;
+      padding: 0 10px;
       white-space: nowrap;
+      min-width: 0;
       transition: background .15s, border-color .15s, opacity .15s, transform .08s;
     }
-    .act-btn:active { transform: scale(0.98); }
+    .act-btn:active { transform: scale(0.97); }
     .act-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .act-btn svg { flex-shrink: 0; }
 
-    .act-btn.call { flex: 1; color: var(--text); height: 38px; font-size: 12.5px; }
-    .act-btn.call:hover { background: var(--surface-soft); }
+    .act-btn.call {
+      flex: 0 0 auto;
+      color: var(--success-dark);
+      border-color: #C2E8D2;
+      background: #F3FBF6;
+      padding: 0 10px;
+    }
+    .act-btn.call:hover { background: var(--success-bg); border-color: #9ADBB8; }
 
-    .act-btn.deliver { background: var(--text); border-color: var(--text); color: #fff; }
-    .act-btn.deliver:hover { background: #333; }
+    .act-btn.deliver {
+      flex: 1.18;
+      background: #2563EB;
+      border-color: #2563EB;
+      color: #FFFFFF;
+    }
+    .act-btn.deliver:hover { background: var(--blue); border-color: var(--blue); }
     .act-btn.deliver.is-done {
       background: var(--success-bg);
       border-color: #B7E4C7;
       color: var(--success-dark);
     }
 
-    .act-btn.pay { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .act-btn.pay:hover { background: var(--primary-dark); }
+    .act-btn.pay {
+      flex: 1;
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .act-btn.pay:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
     .act-btn.pay.locked {
-      background: var(--surface-soft);
+      background: #F4F4F5;
       border-color: var(--border);
       color: var(--text-3);
       cursor: not-allowed;
@@ -773,12 +848,12 @@
     }
 
     .act-btn.del {
-      width: 44px;
-      height: 38px;
+      width: 36px;
       padding: 0;
-      flex-shrink: 0;
+      flex: 0 0 36px;
       border-color: var(--border);
       color: var(--text-3);
+      background: #FFFFFF;
     }
     .act-btn.del:hover {
       background: var(--danger-bg);
@@ -786,18 +861,12 @@
       color: var(--danger);
     }
 
-    @media (min-width: 520px) {
-      .actions-row {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-      }
-      .actions-utility { display: contents; }
-      .act-btn { height: 38px; font-size: 12.5px; padding: 0 11px; }
-      .act-btn.call { order: 1; flex: 0 0 auto; }
-      .act-btn.deliver { order: 2; flex: 1; }
-      .act-btn.pay { order: 3; flex: 1; }
-      .act-btn.del { order: 4; width: 38px; }
+    @media (max-width: 390px) {
+      .actions-row { gap: 5px; }
+      .act-btn { height: 36px; font-size: 11.5px; padding: 0 7px; gap: 4px; border-radius: 9px; }
+      .act-btn.call { width: 36px; padding: 0; }
+      .act-btn.call span { display: none; }
+      .act-btn.del { width: 34px; flex: 0 0 34px; }
     }
 
     /* ---------- Monthly Summary View ---------- */
@@ -892,8 +961,8 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(15, 23, 42, 0.48);
-      backdrop-filter: blur(2px);
+      background: rgba(28, 28, 28, 0.34);
+      backdrop-filter: blur(4px);
       opacity: 0;
       pointer-events: none;
       transition: opacity .22s ease;
@@ -1043,7 +1112,7 @@
       color: var(--success-dark);
     }
     .sound-state.off {
-      background: var(--bg);
+      background: #F4F4F5;
       color: var(--text-3);
     }
 
@@ -1052,8 +1121,8 @@
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(15, 23, 42, 0.58);
-      backdrop-filter: blur(3px);
+      background: rgba(28, 28, 28, 0.44);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1075,9 +1144,10 @@
       animation: modalPop .22s ease;
     }
     .pay-head {
-      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-      color: #fff;
-      padding: 18px 18px 16px;
+      background: #FFFFFF;
+      color: var(--text);
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 2;
@@ -1091,36 +1161,41 @@
     }
     .pay-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .pay-brand svg { width: 32px; height: 32px; flex-shrink: 0; }
-    .pay-brand strong { font-size: 14px; font-weight: 800; display: block; line-height: 1.15; }
-    .pay-brand span { font-size: 11px; color: rgba(255, 255, 255, 0.72); font-family: 'JetBrains Mono', monospace; }
+    .pay-brand strong { font-size: 14.5px; font-weight: 700; color: var(--text); display: block; line-height: 1.15; }
+    .pay-brand span { font-size: 12px; color: var(--text-2); font-weight: 500; font-variant-numeric: tabular-nums; }
     .modal-close {
       width: 30px;
       height: 30px;
-      border-radius: 8px;
-      border: none;
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #F4F4F5;
+      color: var(--text-2);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+      transition: background .15s, color .15s;
     }
-    .modal-close:hover { background: rgba(255, 255, 255, 0.24); }
+    .modal-close:hover { background: #E8E8E8; color: var(--text); }
     .pay-amount-row {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 8px;
+      background: #F8F8F8;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
     }
-    .pay-amount-label { font-size: 12px; color: rgba(255, 255, 255, 0.76); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pay-amount-val { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+    .pay-amount-label { font-size: 13px; color: var(--text-2); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pay-amount-val { font-size: 24px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap; }
 
     .pay-body { padding: 18px; text-align: center; }
     .mode-toggle {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: var(--bg);
+      background: #F4F4F5;
       border-radius: 11px;
       padding: 4px;
       margin-bottom: 16px;
@@ -1159,32 +1234,17 @@
       margin-bottom: 10px;
     }
     .qr-frame img, .qr-frame canvas { width: 184px !important; height: 184px !important; display: block; }
-    .qr-hint { font-size: 12px; color: var(--text-2); margin-bottom: 10px; }
-    .upi-copy-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--surface-soft);
-      border: 1px dashed var(--border-strong);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-      margin-bottom: 16px;
-    }
-    .upi-copy-btn:hover { border-color: var(--text-2); }
+    .qr-hint { font-size: 12.5px; color: var(--text-2); margin-bottom: 16px; }
 
-    .cash-panel { padding: 26px 12px 24px; }
+    .cash-panel { padding: 22px 12px 22px; }
     .cash-icon {
-      width: 60px;
-      height: 60px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
       background: var(--success-bg);
-      color: var(--success);
-      margin: 0 auto 12px;
+      color: var(--success-dark);
+      border: 1.5px solid #C2E8D2;
+      margin: 0 auto 14px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1323,6 +1383,393 @@
     }
     .btn-danger:disabled { opacity: 0.65; }
 
+    /* ---------- KOT Modal ---------- */
+    .kot-modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      animation: modalPop .22s ease;
+    }
+    .kot-head {
+      background: #FFFFFF;
+      color: var(--text);
+      padding: 15px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .kot-head-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .kot-head-title { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .kot-head-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kot-head-title strong { font-size: 16px; font-weight: 700; color: var(--text); display: block; line-height: 1.15; }
+    .kot-head-title span { font-size: 12px; color: var(--text-2); font-weight: 500; }
+    .kot-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #F8F8F8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+    }
+    .kot-summary-bar span { color: var(--text-2); font-weight: 600; }
+    .kot-summary-bar strong { color: var(--text); font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+    .kot-controls {
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .kot-shifts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .shift-pill {
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text-2);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .15s, border-color .15s, color .15s, box-shadow .15s, transform .08s;
+    }
+    .shift-pill:active { transform: scale(0.98); }
+    .shift-pill-label {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+    }
+    .shift-pill-label strong { font-size: 13px; font-weight: 800; }
+    .shift-pill-label small { font-size: 10px; font-weight: 600; opacity: 0.78; }
+    .shift-pill .sc {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #ECECEE;
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: auto;
+    }
+    .shift-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(226, 55, 68, 0.22);
+    }
+    .shift-pill.active .sc {
+      background: #fff;
+      color: var(--primary-dark);
+    }
+    .shift-pill[data-kot-shift="afternoon"].active {
+      background: #D97706;
+      border-color: #D97706;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.26);
+    }
+    .shift-pill[data-kot-shift="afternoon"].active .sc {
+      background: #fff;
+      color: #B45309;
+    }
+    .shift-pill[data-kot-shift="night"].active {
+      background: #4F46E5;
+      border-color: #4F46E5;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.26);
+    }
+    .shift-pill[data-kot-shift="night"].active .sc {
+      background: #fff;
+      color: #4338CA;
+    }
+    .kot-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kot-subbar-note {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-3);
+      white-space: nowrap;
+    }
+    .kot-mode-mini {
+      display: inline-flex;
+      background: #F4F4F5;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .kot-mode-btn {
+      height: 26px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-2);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .kot-mode-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kot-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 14px 12px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .kot-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+      transition: border-color .15s, background .15s;
+    }
+    .kot-item.is-checked {
+      background: #F6FBF8;
+      border-color: #CFECE0;
+    }
+    .kot-item.is-checked .kot-item-name {
+      text-decoration: line-through;
+      color: var(--text-2);
+    }
+    .kot-item-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+    }
+    .kot-check-btn {
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kot-item-toggle {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0;
+      color: inherit;
+    }
+    .kot-item-info { min-width: 0; flex: 1; }
+    .kot-item-name-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .kot-item-name-row .diet-badge { margin-top: 2px; }
+    .kot-item-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .kot-splits {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .kot-split-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      background: #F4F4F5;
+      color: var(--text-2);
+      border: 1px solid var(--border);
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .kot-day-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-2);
+      margin-top: 4px;
+    }
+    .kot-day-meta.done { color: var(--success-dark); font-weight: 700; }
+    .kot-item-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .kot-qty-badge {
+      min-width: 38px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 9px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .kot-item.is-checked .kot-qty-badge,
+    .kot-qty-badge.done {
+      background: var(--success-bg);
+      color: var(--success-dark);
+    }
+    .kot-chevron {
+      color: var(--text-3);
+      transition: transform .18s ease;
+    }
+    .kot-item.expanded .kot-chevron { transform: rotate(180deg); }
+
+    .kot-orders-sub {
+      border-top: 1px dashed var(--border);
+      background: #F8F8F8;
+      padding: 6px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kot-sub-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      padding: 3px 0;
+      border-bottom: 1px solid #EEEEEE;
+    }
+    .kot-sub-row:last-child { border-bottom: none; }
+    .kot-sub-left { min-width: 0; flex: 1; }
+    .kot-sub-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .kot-sub-id { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 11px; color: var(--text); }
+    .kot-sub-name { font-weight: 700; color: var(--text); }
+    .kot-sub-tag {
+      font-size: 10px;
+      font-weight: 800;
+      background: #FDECEE;
+      color: var(--text);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .kot-sub-done {
+      font-size: 9.5px;
+      font-weight: 800;
+      background: var(--success-bg);
+      color: var(--success-dark);
+      padding: 1px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .kot-sub-addr { color: var(--text-2); font-size: 11px; margin-top: 1px; word-break: break-word; }
+    .kot-sub-qty {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .kot-empty {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 34px 18px;
+      text-align: center;
+      color: var(--text-2);
+    }
+    .kot-empty h4 { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .kot-empty p { font-size: 12.5px; line-height: 1.45; }
+
+    .kot-foot {
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .kot-foot-btn {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background .15s, opacity .15s, transform .08s;
+    }
+    .kot-foot-btn:hover { background: var(--primary-dark); }
+    .kot-foot-btn:active { transform: scale(0.99); }
+    .kot-foot-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1330,13 +1777,13 @@
       bottom: calc(20px + env(safe-area-inset-bottom));
       transform: translate(-50%, 16px);
       z-index: 200;
-      background: #1C1C1C;
+      background: #C81E2B;
       color: #fff;
       font-size: 12.5px;
       font-weight: 600;
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 999px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+      box-shadow: 0 10px 24px rgba(200, 30, 43, 0.28);
       opacity: 0;
       pointer-events: none;
       transition: opacity .2s ease, transform .2s ease;
@@ -1398,6 +1845,11 @@
           </div>
         </div>
         <div class="topbar-right">
+          <button type="button" class="kot-btn" id="kotBtn" title="Open Kitchen Order Ticket (KOT)" aria-label="Open KOT item list">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+            <span>KOT</span>
+            <span class="kot-badge" id="kotBadge">0</span>
+          </button>
           <button type="button" class="icon-btn" id="refreshBtn" title="Refresh orders" aria-label="Refresh orders">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           </button>
@@ -1541,6 +1993,52 @@
     </div>
   </div>
 
+  <!-- KOT (Kitchen Order Ticket) Modal -->
+  <div class="modal-backdrop" id="kotModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="kotModalTitle">
+    <div class="kot-modal">
+      <div class="kot-head">
+        <div class="kot-head-top">
+          <div class="kot-head-title">
+            <div class="kot-head-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+            </div>
+            <div>
+              <strong id="kotModalTitle">KOT</strong>
+              <span id="kotModalDate">--</span>
+            </div>
+          </div>
+          <button type="button" class="modal-close" id="closeKotModalBtn" aria-label="Close KOT popup">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="kot-summary-bar">
+          <span id="kotSummaryLeft">0 orders to prepare</span>
+          <strong id="kotSummaryRight">0 items</strong>
+        </div>
+      </div>
+
+      <div class="kot-controls">
+        <div class="kot-shifts" id="kotShifts" role="tablist" aria-label="KOT shift"></div>
+        <div class="kot-subbar">
+          <span class="kot-subbar-note" id="kotShiftNote">Morning &ndash; 5:00 PM</span>
+          <div class="kot-mode-mini" role="tablist" aria-label="KOT status filter">
+            <button type="button" class="kot-mode-btn active" id="kotTabActive">To Prepare (<span id="kotTabActiveCnt">0</span>)</button>
+            <button type="button" class="kot-mode-btn" id="kotTabAll">Day Total (<span id="kotTabAllCnt">0</span>)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kot-body" id="kotModalBody"></div>
+
+      <div class="kot-foot">
+        <button type="button" class="kot-foot-btn" id="printKotBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span id="printKotBtnLabel">Print KOT PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Delete Confirmation Modal -->
   <div class="modal-backdrop" id="deleteModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
     <div class="confirm-modal">
@@ -1621,6 +2119,31 @@
     function formatFullDate(dateKey) {
       const [y, m, d] = dateKey.split("-").map(Number);
       return `${String(d).padStart(2, "0")} ${MONTHS_SHORT[m - 1]} ${y}`;
+    }
+
+    function formatDayNameDate(dateKey) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      return `${days[dt.getUTCDay()]}, ${String(d).padStart(2, "0")} ${MONTHS_SHORT[m - 1]} ${y}`;
+    }
+
+    function getCurrentISTHour() {
+      try {
+        const hStr = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Kolkata",
+          hour: "numeric",
+          hour12: false
+        }).format(new Date());
+        const parsed = Number(hStr);
+        if (!Number.isNaN(parsed)) return parsed % 24;
+      } catch (e) {}
+      return new Date().getHours();
+    }
+
+    function getDefaultKotShift() {
+      const h = getCurrentISTHour();
+      return (h >= 4 && h < 17) ? "afternoon" : "night";
     }
 
     function formatMonthLabel(monthKey, includeYear = false) {
@@ -1861,6 +2384,15 @@
     let pendingDeleteOrder = null;
     const busyOrderIds = new Set();
 
+    let lastKnownTodayKey = getISTDateKey();
+    let dayRolloverTimer = null;
+
+    const KOT_CHECK_KEY = "promila_kot_checked_v1";
+    let kotTab = "active";                  // "active" (undelivered only) | "all" (full day)
+    let kotShift = getDefaultKotShift();    // "afternoon" | "night"
+    const kotExpandedKeys = new Set();
+    let isExportingKotPdf = false;
+
     /*************************************************************************
      * 5. SUPABASE DATA & REALTIME
      *************************************************************************/
@@ -1950,6 +2482,18 @@
       const btn = $("refreshBtn");
       if (showSpinner) btn.classList.add("spinning");
       try {
+        const nowToday = getISTDateKey();
+        if (nowToday !== lastKnownTodayKey) {
+          const wasOnPrevToday = (viewMode === "day" && selectedDate === lastKnownTodayKey);
+          lastKnownTodayKey = nowToday;
+          pruneOldKotChecks();
+          if (wasOnPrevToday) {
+            selectedDate = nowToday;
+            kotTab = "active";
+            kotShift = getDefaultKotShift();
+            updateViewShell();
+          }
+        }
         await fetchAllMeta();
         if (viewMode === "day") {
           await fetchDayOrders(selectedDate, false);
@@ -2040,6 +2584,8 @@
       currentUserId = null;
       $("loginEmail").value = "";
       $("loginPassword").value = "";
+      closeKotModal();
+      kotExpandedKeys.clear();
       $("appShell").classList.add("hidden");
       $("authScreen").classList.remove("hidden");
     }
@@ -2051,11 +2597,16 @@
       $("authScreen").classList.add("hidden");
       $("appShell").classList.remove("hidden");
 
+      lastKnownTodayKey = getISTDateKey();
       viewMode = "day";
-      selectedDate = getISTDateKey();
+      selectedDate = lastKnownTodayKey;
       statFilter = "pending";
       addressFilter = null;
       searchQuery = "";
+      kotTab = "active";
+      kotShift = getDefaultKotShift();
+      kotExpandedKeys.clear();
+      pruneOldKotChecks();
       $("searchInput").value = "";
       $("searchClear").classList.remove("show");
       $("headerDate").textContent = formatShortDate(selectedDate);
@@ -2219,6 +2770,7 @@
       if (viewMode === "day") {
         $("dayView").classList.remove("hidden");
         $("monthView").classList.add("hidden");
+        $("kotBtn").classList.remove("hidden");
         const isToday = selectedDate === todayKey;
         $("lblSales").textContent = isToday ? "Today's Sales" : "Day's Sales";
         $("headerDate").textContent = formatShortDate(selectedDate);
@@ -2232,6 +2784,8 @@
       } else {
         $("dayView").classList.add("hidden");
         $("monthView").classList.remove("hidden");
+        $("kotBtn").classList.add("hidden");
+        closeKotModal();
         $("headerDate").textContent = formatMonthLabel(selectedMonth, true);
         banner.classList.remove("hidden");
         $("periodTitle").textContent = formatMonthFull(selectedMonth);
@@ -2246,6 +2800,10 @@
       statFilter = "pending";
       addressFilter = null;
       searchQuery = "";
+      kotTab = "active";
+      kotShift = getDefaultKotShift();
+      kotExpandedKeys.clear();
+      pruneOldKotChecks();
       $("searchInput").value = "";
       $("searchClear").classList.remove("show");
       updateViewShell();
@@ -2272,6 +2830,7 @@
     }
 
     function renderDayView() {
+      updateKotUI();
       const pendingOrders = dayOrders.filter(o => !o.delivered || !o.paid);
       const awaitingPay = dayOrders.filter(o => o.delivered && !o.paid).length;
       const completedOrders = dayOrders.filter(o => o.delivered && o.paid);
@@ -2482,7 +3041,7 @@
       }
 
       return `
-        <article class="order-card ${isCompleted ? "completed" : ""}">
+        <article class="order-card ${isCompleted ? "completed" : isPayDue ? "pay-due" : "pending"}">
           <div class="order-head">
             <div>
               <div class="order-id">${escapeHtml(o.order_id)}</div>
@@ -2519,10 +3078,9 @@
           </div>
 
           <div class="bill-box">
-            <div class="bill-line"><span>Item Total</span><span>₹${fmtINR(o.item_total)}</span></div>
-            <div class="bill-line"><span>Delivery Fee</span><span>₹${fmtINR(o.delivery_fee)}</span></div>
+            <div class="bill-line"><span>Items ₹${fmtINR(o.item_total)} &middot; Delivery ₹${fmtINR(o.delivery_fee)}</span></div>
             <div class="bill-line total">
-              <span>Grand Total</span>
+              <span>Total</span>
               <span class="${o.paid ? "amt-paid" : "amt-unpaid"}">₹${fmtINR(o.grand_total)}</span>
             </div>
           </div>
@@ -2541,17 +3099,15 @@
           </div>
 
           <div class="actions-row">
+            <a href="tel:${escapeHtml(phone10)}" class="act-btn call" title="Call ${escapeHtml(phone10)}" aria-label="Call ${escapeHtml(phone10)}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>Call</span>
+            </a>
             ${deliverBtnHtml}
             ${payBtnHtml}
-            <div class="actions-utility">
-              <a href="tel:${escapeHtml(phone10)}" class="act-btn call" title="Call ${escapeHtml(phone10)}">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                <span>Call</span>
-              </a>
-              <button type="button" class="act-btn del" data-action="delete" data-sound="delete" data-id="${o.id}" title="Delete order" aria-label="Delete order" ${isBusy ? "disabled" : ""}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-              </button>
-            </div>
+            <button type="button" class="act-btn del" data-action="delete" data-sound="delete" data-id="${o.id}" title="Delete order" aria-label="Delete order" ${isBusy ? "disabled" : ""}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
           </div>
         </article>
       `;
@@ -2753,7 +3309,7 @@
             <div class="receipt-row"><span>Payment Mode</span><strong>${escapeHtml(o.payment_mode || "UPI")}</strong></div>
             <div class="receipt-row"><span>Paid At</span><strong>${escapeHtml(formatISTTimestamp(o.paid_at))}</strong></div>
           </div>
-          <button type="button" class="btn-primary" style="background:var(--rzp);" id="receiptDoneBtn">Done</button>
+          <button type="button" class="btn-primary btn-success" id="receiptDoneBtn">Done</button>
           <button type="button" class="unpaid-btn" id="markUnpaidBtn">Mark as Unpaid</button>
         `;
         $("receiptDoneBtn").addEventListener("click", closePayModal);
@@ -2768,7 +3324,7 @@
             UPI QR
           </button>
           <button type="button" class="mode-btn ${activePayMode === "Cash" ? "active" : ""}" id="modeCashBtn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="18" height="11" rx="2"/><path d="M6 19h14a2 2 0 0 0 2-2V9"/><path d="M9.2 8.2h3.6M9.2 10.2h3.6M11 8.2a1.9 1.9 0 0 1 0 3.8H9.2l2.9 2.2"/></svg>
             Cash
           </button>
         </div>
@@ -2776,14 +3332,17 @@
         ${activePayMode === "UPI" ? `
           <div class="qr-frame" id="qrContainer"></div>
           <p class="qr-hint">Scan with any UPI app to pay <strong>₹${fmtINR(o.grand_total)}</strong></p>
-          <button type="button" class="upi-copy-btn" id="copyUpiBtn" title="Copy UPI ID">
-            <span>${UPI_ID}</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          </button>
         ` : `
           <div class="cash-panel">
             <div class="cash-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+              <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <rect x="10" y="17" width="32" height="20" rx="3.5" fill="#C2E8D2" stroke="#0B8043" stroke-width="2.2"/>
+                <rect x="6" y="11" width="32" height="20" rx="3.5" fill="#FFFFFF" stroke="#0F9D58" stroke-width="2.4"/>
+                <circle cx="11" cy="21" r="1.4" fill="#0F9D58"/>
+                <circle cx="33" cy="21" r="1.4" fill="#0F9D58"/>
+                <circle cx="22" cy="21" r="6.4" fill="#E8F7EE" stroke="#0F9D58" stroke-width="1.8"/>
+                <path d="M19.3 17.6h5.4M19.3 20.1h5.4M21.9 17.6c1.5 0 2.5.9 2.5 2.2 0 1.3-1 2.2-2.5 2.2h-2.6l3.9 3.1" stroke="#0B8043" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
             </div>
             <h4>Collect ₹${fmtINR(o.grand_total)} Cash</h4>
             <p>Confirm after receiving cash from <strong>${escapeHtml(o.customer_name)}</strong> for ${escapeHtml(o.order_id)}.</p>
@@ -2809,25 +3368,16 @@
               text: upiUri,
               width: 184,
               height: 184,
-              colorDark: "#0F172A",
+              colorDark: "#1C1C1C",
               colorLight: "#FFFFFF",
               correctLevel: window.QRCode.CorrectLevel.M
             });
           } catch (e) {
-            qrEl.innerHTML = `<span style="font-size:12px;color:var(--text-2);padding:12px;">QR unavailable offline.<br/>Copy UPI ID below.</span>`;
+            qrEl.innerHTML = `<span style="font-size:12px;color:var(--text-2);padding:12px;">QR unavailable offline.<br/>Check your internet connection.</span>`;
           }
         } else {
-          qrEl.innerHTML = `<span style="font-size:12px;color:var(--text-2);padding:12px;">QR unavailable offline.<br/>Copy UPI ID below.</span>`;
+          qrEl.innerHTML = `<span style="font-size:12px;color:var(--text-2);padding:12px;">QR unavailable offline.<br/>Check your internet connection.</span>`;
         }
-
-        $("copyUpiBtn").addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(UPI_ID);
-            showToast(`Copied ${UPI_ID}`);
-          } catch (e) {
-            showToast(UPI_ID);
-          }
-        });
       }
     }
 
@@ -2901,6 +3451,758 @@
         if (btn) { btn.disabled = false; btn.textContent = "Mark as Unpaid"; }
       }
     }
+
+    /*************************************************************************
+     * 10B. KOT (KITCHEN ORDER TICKET)
+     *************************************************************************/
+    function loadKotCheckedMap() {
+      try {
+        const raw = localStorage.getItem(KOT_CHECK_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveKotCheckedMap(map) {
+      try { localStorage.setItem(KOT_CHECK_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+
+    // Keep only today's checkmarks so KOT starts completely fresh every new day
+    function pruneOldKotChecks() {
+      const todayKey = getISTDateKey();
+      const map = loadKotCheckedMap();
+      let changed = false;
+      for (const k of Object.keys(map)) {
+        if (k !== todayKey) {
+          delete map[k];
+          changed = true;
+        }
+      }
+      if (changed) saveKotCheckedMap(map);
+    }
+
+    function isKotItemChecked(dateKey, shift, itemKey, currentQty) {
+      if (currentQty <= 0) return false;
+      const map = loadKotCheckedMap();
+      const dayMap = map[dateKey];
+      const compositeKey = `${shift}::${itemKey}`;
+      // Auto-uncheck if a new order changes the quantity for this item
+      return Boolean(dayMap && dayMap[compositeKey] === currentQty);
+    }
+
+    function toggleKotItemChecked(dateKey, shift, itemKey, currentQty) {
+      const map = loadKotCheckedMap();
+      if (!map[dateKey]) map[dateKey] = {};
+      const compositeKey = `${shift}::${itemKey}`;
+      if (map[dateKey][compositeKey] === currentQty) {
+        delete map[dateKey][compositeKey];
+        playSound("tap");
+      } else {
+        map[dateKey][compositeKey] = currentQty;
+        playSound("deliver");
+      }
+      saveKotCheckedMap(map);
+      renderKotModal();
+    }
+
+    function clearKotCheckedForShift(dateKey, shift) {
+      const map = loadKotCheckedMap();
+      const dayMap = map[dateKey];
+      if (!dayMap) return;
+      let changed = false;
+      const prefix = `${shift}::`;
+      for (const k of Object.keys(dayMap)) {
+        if (k.startsWith(prefix)) {
+          delete dayMap[k];
+          changed = true;
+        }
+      }
+      if (Object.keys(dayMap).length === 0) delete map[dateKey];
+      if (changed) saveKotCheckedMap(map);
+    }
+
+    // Automatic rollover when the IST date changes to a new day
+    async function checkDayRollover() {
+      const nowToday = getISTDateKey();
+      if (nowToday === lastKnownTodayKey) return false;
+      const prevToday = lastKnownTodayKey;
+      lastKnownTodayKey = nowToday;
+      pruneOldKotChecks();
+
+      if (!currentUserId) return false;
+      if (viewMode === "day" && selectedDate === prevToday) {
+        await selectDay(nowToday);
+        showToast(`New day • ${formatShortDate(nowToday)}`);
+      } else {
+        updateViewShell();
+      }
+      return true;
+    }
+
+    function getOrderShift(order) {
+      let hour = null;
+      if (order.created_at) {
+        try {
+          const hStr = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Kolkata",
+            hour: "numeric",
+            hour12: false
+          }).format(new Date(order.created_at));
+          const parsed = Number(hStr);
+          if (!Number.isNaN(parsed)) hour = parsed % 24;
+        } catch (e) {}
+      }
+      if (hour === null && order.order_time) {
+        const m = String(order.order_time).match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+        if (m) {
+          let h = Number(m[1]) % 12;
+          if (m[3].toUpperCase() === "PM") h += 12;
+          hour = h;
+        }
+      }
+      if (hour === null) return "afternoon";
+      // Morning - Afternoon (4:00 AM to 4:59 PM IST) -> afternoon
+      // After 5:00 PM (5:00 PM to 3:59 AM IST) -> night
+      return (hour >= 4 && hour < 17) ? "afternoon" : "night";
+    }
+
+    function sumItemsQty(orders) {
+      let total = 0;
+      for (const o of orders) {
+        for (const it of (o.items || [])) total += Number(it.qty || 1);
+      }
+      return total;
+    }
+
+    function buildKotAggregation(orders) {
+      const map = new Map();
+      let totalQty = 0;
+
+      for (const o of orders) {
+        const hostel = normalizeAddressKey(o.delivery_address);
+        const shift = getOrderShift(o);
+        for (const it of (o.items || [])) {
+          const qty = Number(it.qty || 1);
+          const name = String(it.name || "Item").trim();
+          const key = `${it.id || name.toLowerCase()}::${name.toLowerCase()}`;
+          if (!map.has(key)) {
+            map.set(key, {
+              key,
+              name,
+              diet: it.diet === "veg" ? "veg" : it.diet === "egg" ? "egg" : "nonveg",
+              totalQty: 0,
+              pendingQty: 0,
+              deliveredQty: 0,
+              hostels: new Map(),
+              entries: []
+            });
+          }
+          const agg = map.get(key);
+          agg.totalQty += qty;
+          if (o.delivered) agg.deliveredQty += qty;
+          else agg.pendingQty += qty;
+          agg.hostels.set(hostel, (agg.hostels.get(hostel) || 0) + qty);
+          agg.entries.push({
+            orderId: o.order_id,
+            customerName: o.customer_name,
+            address: o.delivery_address,
+            hostel,
+            orderTime: o.order_time,
+            delivered: o.delivered,
+            shift,
+            qty
+          });
+          totalQty += qty;
+        }
+      }
+
+      const items = Array.from(map.values()).sort((a, b) => b.totalQty - a.totalQty || a.name.localeCompare(b.name));
+      return { items, totalQty, orderCount: orders.length };
+    }
+
+    function getKotShiftOrders(tab = kotTab, shift = kotShift) {
+      const base = tab === "active"
+        ? dayOrders.filter(o => !o.delivered)
+        : dayOrders;
+      return base.filter(o => getOrderShift(o) === shift);
+    }
+
+    function updateKotUI() {
+      const activeOrders = dayOrders.filter(o => !o.delivered);
+      const activeQty = sumItemsQty(activeOrders);
+      const btn = $("kotBtn");
+      const badge = $("kotBadge");
+      if (badge) badge.textContent = activeQty;
+      if (btn) btn.classList.toggle("has-items", activeQty > 0);
+
+      // Clear saved checkmarks for any shift whose orders are all delivered
+      if (sumItemsQty(activeOrders.filter(o => getOrderShift(o) === "afternoon")) === 0) {
+        clearKotCheckedForShift(selectedDate, "afternoon");
+      }
+      if (sumItemsQty(activeOrders.filter(o => getOrderShift(o) === "night")) === 0) {
+        clearKotCheckedForShift(selectedDate, "night");
+      }
+
+      if ($("kotModalBackdrop") && $("kotModalBackdrop").classList.contains("open")) {
+        renderKotModal();
+      }
+    }
+
+    async function openKotModal() {
+      await checkDayRollover();
+      pruneOldKotChecks();
+      kotExpandedKeys.clear();
+
+      const isToday = selectedDate === getISTDateKey();
+      const activeAll = dayOrders.filter(o => !o.delivered);
+
+      if (isToday) {
+        kotTab = "active";
+        kotShift = getDefaultKotShift();
+      } else {
+        kotTab = activeAll.length > 0 ? "active" : "all";
+        const aftCnt = getKotShiftOrders(kotTab, "afternoon").length;
+        const ngtCnt = getKotShiftOrders(kotTab, "night").length;
+        kotShift = (aftCnt === 0 && ngtCnt > 0) ? "night" : "afternoon";
+      }
+
+      renderKotModal();
+      $("kotModalBackdrop").classList.add("open");
+    }
+
+    function closeKotModal() {
+      const el = $("kotModalBackdrop");
+      if (el) el.classList.remove("open");
+    }
+
+    function renderKotModal() {
+      const isToday = selectedDate === getISTDateKey();
+      $("kotModalDate").textContent = isToday
+        ? `Today • ${formatDayNameDate(selectedDate)}`
+        : formatDayNameDate(selectedDate);
+
+      const shiftActiveOrders = getKotShiftOrders("active", kotShift);
+      const shiftDayOrders = getKotShiftOrders("all", kotShift);
+      const shiftActiveQty = sumItemsQty(shiftActiveOrders);
+      const shiftDayQty = sumItemsQty(shiftDayOrders);
+
+      $("kotTabActiveCnt").textContent = shiftActiveQty;
+      $("kotTabAllCnt").textContent = shiftDayQty;
+      $("kotTabActive").classList.toggle("active", kotTab === "active");
+      $("kotTabAll").classList.toggle("active", kotTab === "all");
+
+      const aftQty = sumItemsQty(getKotShiftOrders(kotTab, "afternoon"));
+      const ngtQty = sumItemsQty(getKotShiftOrders(kotTab, "night"));
+
+      $("kotShiftNote").textContent = kotShift === "afternoon"
+        ? "Morning – 5:00 PM"
+        : "After 5:00 PM";
+
+      const sunSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+      const moonSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+      $("kotShifts").innerHTML = `
+        <button type="button" class="shift-pill ${kotShift === "afternoon" ? "active" : ""}" data-kot-shift="afternoon" role="tab" aria-selected="${kotShift === "afternoon"}">
+          ${sunSvg}
+          <span class="shift-pill-label">
+            <strong>Afternoon</strong>
+            <small>Till 5 PM</small>
+          </span>
+          <span class="sc">${aftQty}</span>
+        </button>
+        <button type="button" class="shift-pill ${kotShift === "night" ? "active" : ""}" data-kot-shift="night" role="tab" aria-selected="${kotShift === "night"}">
+          ${moonSvg}
+          <span class="shift-pill-label">
+            <strong>Night</strong>
+            <small>After 5 PM</small>
+          </span>
+          <span class="sc">${ngtQty}</span>
+        </button>
+      `;
+      $("kotShifts").querySelectorAll("[data-kot-shift]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          kotShift = btn.getAttribute("data-kot-shift");
+          kotExpandedKeys.clear();
+          renderKotModal();
+        });
+      });
+
+      const filteredOrders = getKotShiftOrders(kotTab, kotShift);
+      const { items, totalQty, orderCount } = buildKotAggregation(filteredOrders);
+
+      const shiftWord = kotShift === "afternoon" ? "Afternoon" : "Night";
+      if (kotTab === "active") {
+        $("kotSummaryLeft").textContent = orderCount === 0
+          ? `${shiftWord} • No orders to prepare`
+          : `${shiftWord} • ${orderCount} ${orderCount === 1 ? "order" : "orders"} to prepare`;
+      } else {
+        $("kotSummaryLeft").textContent = `${shiftWord} • ${orderCount} total ${orderCount === 1 ? "order" : "orders"}`;
+      }
+      $("kotSummaryRight").textContent = `${totalQty} ${totalQty === 1 ? "item" : "items"}`;
+
+      if (!isExportingKotPdf) {
+        $("printKotBtn").disabled = items.length === 0;
+        $("printKotBtnLabel").textContent = "Print KOT PDF";
+      }
+
+      const body = $("kotModalBody");
+      const otherShift = kotShift === "afternoon" ? "night" : "afternoon";
+      const otherShiftLabel = otherShift === "afternoon" ? "Afternoon" : "Night";
+      const otherQty = otherShift === "afternoon" ? aftQty : ngtQty;
+
+      if (items.length === 0) {
+        if (kotTab === "active" && shiftDayQty > 0) {
+          body.innerHTML = `
+            <div class="kot-empty">
+              <div style="margin-bottom:10px;display:inline-flex;">${gpayTickSvg(40)}</div>
+              <h4>All ${shiftWord.toLowerCase()} items delivered!</h4>
+              <p>Kitchen queue is clear. New orders will start a fresh KOT list automatically.</p>
+              <button type="button" class="empty-cta" id="kotJumpDayTotalBtn">View Day Total (${shiftDayQty})</button>
+            </div>
+          `;
+          $("kotJumpDayTotalBtn").addEventListener("click", () => {
+            kotTab = "all";
+            renderKotModal();
+          });
+        } else if (otherQty > 0) {
+          body.innerHTML = `
+            <div class="kot-empty">
+              <h4>No ${shiftWord.toLowerCase()} orders</h4>
+              <p>${kotShift === "afternoon" ? "Orders placed from morning till 5:00 PM appear here." : "Orders placed after 5:00 PM appear here."}</p>
+              <button type="button" class="empty-cta" id="kotSwitchOtherShiftBtn">Switch to ${otherShiftLabel} (${otherQty})</button>
+            </div>
+          `;
+          $("kotSwitchOtherShiftBtn").addEventListener("click", () => {
+            kotShift = otherShift;
+            kotExpandedKeys.clear();
+            renderKotModal();
+          });
+        } else {
+          body.innerHTML = `
+            <div class="kot-empty">
+              <h4>${shiftWord} KOT is empty</h4>
+              <p>${isToday ? (kotShift === "afternoon" ? "Morning and afternoon orders (till 5:00 PM) will group here live." : "Orders placed after 5:00 PM will group here live.") : `No ${shiftWord.toLowerCase()} items were ordered on this date.`}</p>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      const emptyCircleSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#CBD2D9" stroke-width="2.2"/></svg>`;
+      const chevronSvg = `<svg class="kot-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+      body.innerHTML = items.map((item, idx) => {
+        const checked = kotTab === "active" && isKotItemChecked(selectedDate, kotShift, item.key, item.totalQty);
+        const expanded = kotExpandedKeys.has(item.key);
+        const hostelTags = Array.from(item.hostels.entries())
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .map(([h, q]) => `<span class="kot-split-tag">${escapeHtml(h)} &times;${q}</span>`)
+          .join("");
+
+        const dayMetaHtml = kotTab === "all"
+          ? (item.pendingQty === 0
+              ? `<div class="kot-day-meta done">All delivered</div>`
+              : `<div class="kot-day-meta">${item.pendingQty} to prepare &bull; ${item.deliveredQty} delivered</div>`)
+          : "";
+
+        return `
+          <div class="kot-item ${checked ? "is-checked" : ""} ${expanded ? "expanded" : ""}">
+            <div class="kot-item-main">
+              ${kotTab === "active" ? `
+                <button type="button" class="kot-check-btn" data-kot-check="${idx}" data-sound="none" aria-label="${checked ? "Uncheck" : "Check"} ${escapeHtml(item.name)}">
+                  ${checked ? gpayTickSvg(21) : emptyCircleSvg}
+                </button>
+              ` : ""}
+              <button type="button" class="kot-item-toggle" data-kot-expand="${idx}" aria-expanded="${expanded}">
+                <div class="kot-item-info">
+                  <div class="kot-item-name-row">
+                    <span class="diet-badge ${item.diet}"></span>
+                    <span class="kot-item-name">${escapeHtml(item.name)}</span>
+                  </div>
+                  <div class="kot-splits">${hostelTags}</div>
+                  ${dayMetaHtml}
+                </div>
+                <div class="kot-item-right">
+                  <span class="kot-qty-badge ${kotTab === "all" && item.pendingQty === 0 ? "done" : ""}">&times;${item.totalQty}</span>
+                  ${chevronSvg}
+                </div>
+              </button>
+            </div>
+            ${expanded ? `
+              <div class="kot-orders-sub">
+                ${item.entries.map(en => `
+                  <div class="kot-sub-row">
+                    <div class="kot-sub-left">
+                      <div class="kot-sub-top">
+                        <span class="kot-sub-id">${escapeHtml(en.orderId)}</span>
+                        <span class="kot-sub-name">${escapeHtml(en.customerName)}</span>
+                        <span class="kot-sub-tag">${escapeHtml(en.hostel)}</span>
+                        ${en.delivered ? `<span class="kot-sub-done">Delivered</span>` : ""}
+                      </div>
+                      <div class="kot-sub-addr">${escapeHtml(en.address)}</div>
+                    </div>
+                    <span class="kot-sub-qty">&times;${en.qty}</span>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      body.querySelectorAll("[data-kot-check]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const item = items[Number(btn.getAttribute("data-kot-check"))];
+          if (item) toggleKotItemChecked(selectedDate, kotShift, item.key, item.totalQty);
+        });
+      });
+
+      body.querySelectorAll("[data-kot-expand]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = items[Number(btn.getAttribute("data-kot-expand"))];
+          if (!item) return;
+          if (kotExpandedKeys.has(item.key)) kotExpandedKeys.delete(item.key);
+          else kotExpandedKeys.add(item.key);
+          renderKotModal();
+        });
+      });
+    }
+
+    // Inline FSSAI SVG badge (explicit colors so html2canvas renders accurately without clip-path)
+    function pdfDietSvg(diet) {
+      const color = diet === "veg" ? "#267E3E" : diet === "egg" ? "#E59819" : "#B8312F";
+      const shape = diet === "nonveg"
+        ? `<polygon points="8,3.6 12.2,11.8 3.8,11.8" fill="${color}"/>`
+        : `<circle cx="8" cy="8" r="3.4" fill="${color}"/>`;
+      return `<svg width="13" height="13" viewBox="0 0 16 16" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect x="1" y="1" width="14" height="14" rx="2.5" fill="#FFFFFF" stroke="${color}" stroke-width="1.6"/>${shape}</svg>`;
+    }
+
+    // Build cleanly structured HTML blocks for html2canvas -> jsPDF rendering (and print fallback)
+    function buildKotPdfSections(orders, agg, shift, tab) {
+      const shiftTitle = shift === "afternoon" ? "AFTERNOON SHIFT" : "NIGHT SHIFT";
+      const shiftWindow = shift === "afternoon" ? "Morning \u2013 5:00 PM" : "After 5:00 PM";
+      const modeTitle = tab === "active" ? "TO PREPARE" : "DAY TOTAL";
+      const generatedAt = formatISTTimestamp(new Date().toISOString());
+      const datePretty = formatDayNameDate(selectedDate);
+      const fontSans = "'Okra', 'Figtree', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, sans-serif";
+      const fontMono = fontSans;
+
+      const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="42" height="42" style="display:block;flex-shrink:0;"><rect width="64" height="64" rx="16" fill="#E23744"/><path d="M24 17c-3-3.5-3-6.5 0-10M32 15c-3-3.5-3-7 0-11M40 17c-3-3.5-3-6.5 0-10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".9"/><circle cx="32" cy="24" r="3" fill="#fff"/><path d="M13 40c0-9.5 8-15 19-15s19 5.5 19 15z" fill="#fff"/><rect x="11" y="41.5" width="42" height="3.5" rx="1.75" fill="#fff"/><path d="M16 47h32l-3 8.5a3 3 0 0 1-2.8 2H21.8a3 3 0 0 1-2.8-2z" fill="#fff"/></svg>`;
+
+      // Block 1: Header + KPI Summary
+      const headerHtml = `
+        <div class="kot-pdf-block" style="font-family:${fontSans};color:#1C1C1C;background:#FFFFFF;padding-bottom:14px;">
+          <div style="background:#FFFFFF;border-radius:14px;overflow:hidden;border:1.5px solid #E8E8E8;border-top:4px solid #E23744;">
+            <div style="padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+              <div style="display:flex;align-items:center;gap:13px;">
+                ${logoSvg}
+                <div>
+                  <div style="font-size:18px;font-weight:800;color:#1C1C1C;letter-spacing:-0.01em;line-height:1.15;">PROMILA RESTAURANT</div>
+                  <div style="font-size:11px;font-weight:600;color:#696969;margin-top:3px;letter-spacing:0.06em;text-transform:uppercase;">Kitchen Order Ticket (KOT)</div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div style="display:inline-block;background:${shift === "afternoon" ? "#FEF3C7" : "#EEF2FF"};color:${shift === "afternoon" ? "#B45309" : "#3730A3"};border:1px solid ${shift === "afternoon" ? "#FDE68A" : "#C7D2FE"};font-size:10.5px;font-weight:800;letter-spacing:0.06em;padding:4px 10px;border-radius:999px;">${shiftTitle}</div>
+                <div style="font-size:12px;font-weight:700;color:#1C1C1C;margin-top:6px;">${escapeHtml(datePretty)}</div>
+                <div style="font-size:10px;color:#696969;margin-top:2px;">${shiftWindow} &bull; ${modeTitle}</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:12px;">
+            <div style="flex:1;background:#F8F9FA;border:1px solid #E5E7EB;border-radius:10px;padding:10px 14px;">
+              <div style="font-size:9.5px;font-weight:800;color:#646970;letter-spacing:0.06em;text-transform:uppercase;">Orders</div>
+              <div style="font-size:20px;font-weight:800;color:#1C1C1C;margin-top:2px;">${agg.orderCount}</div>
+            </div>
+            <div style="flex:1;background:#F8F9FA;border:1px solid #E5E7EB;border-radius:10px;padding:10px 14px;">
+              <div style="font-size:9.5px;font-weight:800;color:#646970;letter-spacing:0.06em;text-transform:uppercase;">Unique Dishes</div>
+              <div style="font-size:20px;font-weight:800;color:#1C1C1C;margin-top:2px;">${agg.items.length}</div>
+            </div>
+            <div style="flex:1;background:#FDECEE;border:1px solid #F8C4C9;border-radius:10px;padding:10px 14px;">
+              <div style="font-size:9.5px;font-weight:800;color:#CB202D;letter-spacing:0.06em;text-transform:uppercase;">Total Qty</div>
+              <div style="font-size:20px;font-weight:800;color:#CB202D;margin-top:2px;font-family:${fontMono};">${agg.totalQty}</div>
+            </div>
+            <div style="flex:1.25;background:#F8F9FA;border:1px solid #E5E7EB;border-radius:10px;padding:10px 14px;">
+              <div style="font-size:9.5px;font-weight:800;color:#646970;letter-spacing:0.06em;text-transform:uppercase;">Generated</div>
+              <div style="font-size:12px;font-weight:700;color:#1C1C1C;margin-top:7px;">${escapeHtml(generatedAt)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Block 2: Kitchen Preparation Summary Table
+      const prepRows = agg.items.map((it, idx) => {
+        const bg = idx % 2 === 1 ? "#FAFBFC" : "#FFFFFF";
+        const splitPills = Array.from(it.hostels.entries())
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .map(([h, q]) => `<span style="display:inline-block;background:#F1F3F5;border:1px solid #E2E5E9;color:#1C1C1C;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin:2px 4px 2px 0;">${escapeHtml(h)} &times;${q}</span>`)
+          .join("");
+        const subLine = tab === "all"
+          ? `<div style="font-size:9.5px;font-weight:700;color:${it.pendingQty === 0 ? "#0B8043" : "#646970"};margin-top:3px;">${it.pendingQty === 0 ? "All delivered" : `${it.pendingQty} to prepare \u2022 ${it.deliveredQty} delivered`}</div>`
+          : "";
+        return `
+          <tr style="background:${bg};">
+            <td style="padding:9px 8px;border-bottom:1px solid #E8EAED;text-align:center;font-size:11px;font-weight:700;color:#646970;width:30px;">${idx + 1}</td>
+            <td style="padding:9px 6px;border-bottom:1px solid #E8EAED;text-align:center;width:28px;">
+              <span style="display:inline-block;width:14px;height:14px;border:1.8px solid #94A3B8;border-radius:3.5px;background:#FFFFFF;vertical-align:middle;"></span>
+            </td>
+            <td style="padding:9px 10px;border-bottom:1px solid #E8EAED;">
+              <div style="display:flex;align-items:center;gap:7px;">
+                ${pdfDietSvg(it.diet)}
+                <span style="font-size:12.5px;font-weight:700;color:#1C1C1C;line-height:1.3;">${escapeHtml(it.name)}</span>
+              </div>
+              ${subLine}
+            </td>
+            <td style="padding:7px 10px;border-bottom:1px solid #E8EAED;width:230px;">${splitPills}</td>
+            <td style="padding:9px 12px;border-bottom:1px solid #E8EAED;text-align:center;width:68px;">
+              <span style="display:inline-block;min-width:38px;padding:3px 8px;border-radius:7px;background:#FDECEE;color:#CB202D;font-family:${fontMono};font-size:13.5px;font-weight:800;">&times;${it.totalQty}</span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      const prepTableHtml = `
+        <div class="kot-pdf-block" style="font-family:${fontSans};color:#1C1C1C;background:#FFFFFF;padding-bottom:16px;">
+          <div style="font-size:11px;font-weight:800;color:#1C1C1C;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;">
+            <span>1. Kitchen Preparation List</span>
+            <span style="font-size:10px;font-weight:600;color:#646970;text-transform:none;letter-spacing:0;">Tick box as each dish is cooked</span>
+          </div>
+          <div style="border:1px solid #D5D9DF;border-radius:11px;overflow:hidden;">
+            <table style="width:100%;border-collapse:collapse;table-layout:auto;">
+              <thead>
+                <tr style="background:#F8F8F8;color:#1C1C1C;border-bottom:1.5px solid #E8E8E8;">
+                  <th style="padding:8px 8px;font-size:9.5px;font-weight:800;text-align:center;letter-spacing:0.04em;">#</th>
+                  <th style="padding:8px 6px;font-size:9.5px;font-weight:800;text-align:center;">DONE</th>
+                  <th style="padding:8px 10px;font-size:9.5px;font-weight:800;text-align:left;letter-spacing:0.04em;">DISH NAME</th>
+                  <th style="padding:8px 10px;font-size:9.5px;font-weight:800;text-align:left;letter-spacing:0.04em;">HOSTEL SPLIT</th>
+                  <th style="padding:8px 12px;font-size:9.5px;font-weight:800;text-align:center;letter-spacing:0.04em;">QTY</th>
+                </tr>
+              </thead>
+              <tbody>${prepRows}</tbody>
+              <tfoot>
+                <tr style="background:#F3F4F6;">
+                  <td colspan="4" style="padding:9px 12px;text-align:right;font-size:11px;font-weight:800;color:#1C1C1C;letter-spacing:0.04em;">TOTAL ITEMS</td>
+                  <td style="padding:9px 12px;text-align:center;font-family:${fontMono};font-size:14px;font-weight:800;color:#1C1C1C;">${agg.totalQty}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      `;
+
+      // Block 3+: Hostel-wise Packing Breakdown (one block per hostel so cards never split across pages)
+      const hostelMap = new Map();
+      for (const o of orders) {
+        const h = normalizeAddressKey(o.delivery_address);
+        if (!hostelMap.has(h)) hostelMap.set(h, []);
+        hostelMap.get(h).push(o);
+      }
+      const sortedHostels = Array.from(hostelMap.entries()).sort((a, b) => {
+        const qa = sumItemsQty(a[1]);
+        const qb = sumItemsQty(b[1]);
+        return qb - qa || a[0].localeCompare(b[0]);
+      });
+
+      const hostelBlocks = sortedHostels.map(([hostel, hOrders], hIdx) => {
+        const hQty = sumItemsQty(hOrders);
+        const heading = hIdx === 0
+          ? `<div style="font-size:11px;font-weight:800;color:#1C1C1C;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;">
+               <span>2. Hostel-wise Packing Split</span>
+               <span style="font-size:10px;font-weight:600;color:#646970;text-transform:none;letter-spacing:0;">${sortedHostels.length} ${sortedHostels.length === 1 ? "location" : "locations"}</span>
+             </div>`
+          : "";
+        const orderRows = hOrders.map((o, oIdx) => {
+          const timeOnly = o.order_time ? (o.order_time.split(" ").slice(1).join(" ") || o.order_time) : "";
+          const itemsLine = (o.items || []).map(it =>
+            `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px;margin-top:2px;font-size:11px;color:#1C1C1C;font-weight:600;">${pdfDietSvg(it.diet)} <span>${escapeHtml(it.name)} <strong style="font-family:${fontMono};color:#CB202D;">&times;${it.qty}</strong></span></span>`
+          ).join("");
+          const doneTag = o.delivered
+            ? `<span style="display:inline-block;background:#E8F7EE;color:#0B8043;font-size:9px;font-weight:800;padding:1.5px 6px;border-radius:4px;margin-left:5px;text-transform:uppercase;">Delivered</span>`
+            : "";
+          return `
+            <div style="padding:8px 12px;${oIdx > 0 ? "border-top:1px dashed #E2E5E9;" : ""}display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:11px;">
+                  <span style="font-family:${fontMono};font-weight:800;color:#1C1C1C;">${escapeHtml(o.order_id)}</span>
+                  <span style="color:#94A3B8;margin:0 4px;">&bull;</span>
+                  <strong style="color:#1C1C1C;">${escapeHtml(o.customer_name)}</strong>
+                  <span style="color:#646970;margin-left:6px;font-size:10.5px;">${escapeHtml(cleanPhone10(o.customer_phone))}</span>
+                  ${doneTag}
+                </div>
+                <div style="font-size:10.5px;color:#646970;margin-top:2px;">${escapeHtml(o.delivery_address)}</div>
+                <div style="margin-top:4px;display:flex;flex-wrap:wrap;">${itemsLine}</div>
+              </div>
+              <div style="font-size:10px;font-weight:600;color:#646970;white-space:nowrap;text-align:right;padding-top:1px;">
+                ${escapeHtml(timeOnly)}
+                <div style="margin-top:5px;">
+                  <span style="display:inline-block;width:13px;height:13px;border:1.6px solid #94A3B8;border-radius:3px;"></span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="kot-pdf-block" style="font-family:${fontSans};color:#1C1C1C;background:#FFFFFF;padding-bottom:10px;">
+            ${heading}
+            <div style="border:1px solid #D5D9DF;border-radius:10px;overflow:hidden;">
+              <div style="background:#F3F4F6;padding:6px 12px;border-bottom:1px solid #E2E5E9;display:flex;align-items:center;justify-content:space-between;">
+                <strong style="font-size:12px;font-weight:800;color:#1C1C1C;">${escapeHtml(hostel)}</strong>
+                <span style="font-size:10.5px;font-weight:700;color:#475569;">${hOrders.length} ${hOrders.length === 1 ? "order" : "orders"} &bull; ${hQty} ${hQty === 1 ? "item" : "items"}</span>
+              </div>
+              ${orderRows}
+            </div>
+          </div>
+        `;
+      });
+
+      const footerHtml = `
+        <div class="kot-pdf-block" style="font-family:${fontSans};background:#FFFFFF;padding-top:6px;">
+          <div style="border-top:1px solid #E5E7EB;padding-top:8px;display:flex;justify-content:space-between;font-size:9.5px;color:#8E959E;font-weight:600;">
+            <span>Promila Restaurant &bull; Kitchen Order Ticket</span>
+            <span>${shiftTitle} (${shiftWindow}) &bull; ${escapeHtml(datePretty)}</span>
+          </div>
+        </div>
+      `;
+
+      return [headerHtml, prepTableHtml, ...hostelBlocks, footerHtml];
+    }
+
+    function openKotPrintFallback(sectionsHtml, title) {
+      const win = window.open("", "_blank", "width=820,height=900");
+      if (!win) {
+        showToast("Allow popups to print KOT");
+        return;
+      }
+      const sOpen = "<scr" + "ipt>";
+      const sClose = "</scr" + "ipt>";
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+        <style>
+          @page { size: A4 portrait; margin: 10mm; }
+          * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          body { margin: 0; padding: 14px; background: #FFFFFF; }
+          .sheet { width: 718px; max-width: 100%; margin: 0 auto; background: #FFFFFF; padding: 16px; border-radius: 12px; }
+          .kot-pdf-block { break-inside: avoid; page-break-inside: avoid; }
+          @media print { body { background: #FFFFFF; padding: 0; } .sheet { padding: 0; width: 100%; } }
+        </style>
+        </head><body>
+          <div class="sheet">${sectionsHtml.join("")}</div>
+          ${sOpen}window.onload=function(){setTimeout(function(){window.print();},250);}${sClose}
+        </body></html>`);
+      win.document.close();
+    }
+
+    async function exportKotPdf() {
+      if (isExportingKotPdf) return;
+      const orders = getKotShiftOrders(kotTab, kotShift);
+      const agg = buildKotAggregation(orders);
+      if (agg.items.length === 0) return;
+
+      const shiftSlug = kotShift;
+      const filename = `promila-kot-${selectedDate}-${shiftSlug}.pdf`;
+      const sections = buildKotPdfSections(orders, agg, kotShift, kotTab);
+
+      if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
+        openKotPrintFallback(sections, filename);
+        return;
+      }
+
+      isExportingKotPdf = true;
+      $("printKotBtn").disabled = true;
+      $("printKotBtnLabel").textContent = "Generating PDF...";
+
+      const host = document.createElement("div");
+      host.style.cssText = "position:fixed;left:-9999px;top:0;width:718px;background:#FFFFFF;pointer-events:none;z-index:-1;";
+      host.innerHTML = sections.join("");
+      document.body.appendChild(host);
+
+      try {
+        if (document.fonts && document.fonts.ready) {
+          try { await document.fonts.ready; } catch (e) {}
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const pageW = doc.internal.pageSize.getWidth();   // 210mm
+        const pageH = doc.internal.pageSize.getHeight();  // 297mm
+        const margin = 10;
+        const contentW = pageW - margin * 2;              // 190mm
+        const maxY = pageH - margin;                      // 287mm
+        let cursorY = margin;
+
+        const blocks = Array.from(host.querySelectorAll(".kot-pdf-block"));
+        for (const block of blocks) {
+          const canvas = await window.html2canvas(block, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: "#FFFFFF",
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: 718
+          });
+
+          const imgData = canvas.toDataURL("image/png");
+          const imgH = (canvas.height * contentW) / canvas.width;
+
+          if (cursorY > margin && cursorY + imgH > maxY) {
+            doc.addPage();
+            cursorY = margin;
+          }
+
+          if (imgH <= maxY - margin) {
+            doc.addImage(imgData, "PNG", margin, cursorY, contentW, imgH, undefined, "FAST");
+            cursorY += imgH;
+          } else {
+            let remainingH = imgH;
+            let srcOffsetPx = 0;
+            const pxPerMm = canvas.height / imgH;
+            while (remainingH > 0) {
+              const availMm = maxY - cursorY;
+              const sliceMm = Math.min(remainingH, availMm);
+              const slicePx = Math.max(1, Math.round(sliceMm * pxPerMm));
+              const sliceCanvas = document.createElement("canvas");
+              sliceCanvas.width = canvas.width;
+              sliceCanvas.height = slicePx;
+              const sctx = sliceCanvas.getContext("2d");
+              sctx.drawImage(canvas, 0, srcOffsetPx, canvas.width, slicePx, 0, 0, canvas.width, slicePx);
+              doc.addImage(sliceCanvas.toDataURL("image/png"), "PNG", margin, cursorY, contentW, sliceMm, undefined, "FAST");
+              srcOffsetPx += slicePx;
+              remainingH -= sliceMm;
+              cursorY += sliceMm;
+              if (remainingH > 0.5) {
+                doc.addPage();
+                cursorY = margin;
+              }
+            }
+          }
+        }
+
+        doc.save(filename);
+        showToast(`Saved ${kotShift === "afternoon" ? "Afternoon" : "Night"} KOT PDF`);
+      } catch (err) {
+        console.error("KOT PDF error:", err);
+        showToast("Opening print view instead...");
+        openKotPrintFallback(sections, filename);
+      } finally {
+        if (host.parentNode) host.parentNode.removeChild(host);
+        isExportingKotPdf = false;
+        const hasItems = buildKotAggregation(getKotShiftOrders(kotTab, kotShift)).items.length > 0;
+        $("printKotBtn").disabled = !hasItems;
+        $("printKotBtnLabel").textContent = "Print KOT PDF";
+      }
+    }
+
+    $("kotBtn").addEventListener("click", openKotModal);
+    $("closeKotModalBtn").addEventListener("click", closeKotModal);
+    $("kotModalBackdrop").addEventListener("click", (e) => {
+      if (e.target === $("kotModalBackdrop")) closeKotModal();
+    });
+    $("kotTabActive").addEventListener("click", () => { kotTab = "active"; kotExpandedKeys.clear(); renderKotModal(); });
+    $("kotTabAll").addEventListener("click", () => { kotTab = "all"; kotExpandedKeys.clear(); renderKotModal(); });
+    $("printKotBtn").addEventListener("click", exportKotPdf);
 
     /*************************************************************************
      * 11. DELETE MODAL
@@ -3113,19 +4415,19 @@
             valign: "top"
           },
           headStyles: {
-            fillColor: [28, 28, 28],
-            textColor: [255, 255, 255],
+            fillColor: [253, 236, 238],
+            textColor: [153, 27, 27],
             fontStyle: "bold",
             fontSize: 8.2
           },
           footStyles: {
-            fillColor: [244, 245, 247],
+            fillColor: [248, 248, 248],
             textColor: [28, 28, 28],
             fontStyle: "bold",
             fontSize: 8.5
           },
           alternateRowStyles: {
-            fillColor: [250, 251, 252]
+            fillColor: [252, 252, 252]
           },
           columnStyles: {
             0: { cellWidth: 8, halign: "center" },
@@ -3160,6 +4462,7 @@
       if (e.key !== "Escape") return;
       if ($("deleteModalBackdrop").classList.contains("open")) { closeDeleteModal(); return; }
       if ($("payModalBackdrop").classList.contains("open")) { closePayModal(); return; }
+      if ($("kotModalBackdrop").classList.contains("open")) { closeKotModal(); return; }
       if ($("drawer").classList.contains("open")) { closeDrawer(); return; }
     });
 
@@ -3167,6 +4470,13 @@
      * 13. BOOT
      *************************************************************************/
     updateSoundUI();
+    pruneOldKotChecks();
+
+    window.addEventListener("focus", () => { checkDayRollover(); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkDayRollover();
+    });
+    dayRolloverTimer = setInterval(() => { checkDayRollover(); }, 60000);
 
     (async () => {
       try {
