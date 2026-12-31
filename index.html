@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #FFFFFF;
@@ -42,7 +43,6 @@
 
     .app-container { max-width: 720px; margin: 0 auto; padding: 0 16px; }
 
-    /* ---------- Welcome popup (once a day) ---------- */
     .welcome-overlay {
       position: fixed; inset: 0; z-index: 100;
       background: rgba(20, 20, 22, 0.55);
@@ -77,7 +77,6 @@
     }
     .welcome-footer-tag { margin-top: 16px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .14em; color: var(--text-3); text-transform: uppercase; }
 
-    /* ---------- Header ---------- */
     .site-header { position: sticky; top: 0; z-index: 40; background: rgba(255, 255, 255, .96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
     .header-inner { max-width: 720px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); min-width: 0; }
@@ -96,7 +95,6 @@
     .icon-btn.maps { color: #EA4335; }
     .icon-btn.call { color: var(--primary); }
 
-    /* ---------- Search ---------- */
     .search-wrapper { padding: 14px 0 10px; }
     .search-box { display: flex; align-items: center; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 14px; padding: 0 14px; height: 46px; transition: border-color .2s, box-shadow .2s, background .2s; }
     .search-box:focus-within { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(226, 55, 68, .12); }
@@ -104,7 +102,6 @@
     .search-box input { width: 100%; border: none; outline: none; background: transparent; padding: 0 10px; font-size: 14px; font-family: inherit; color: var(--text); }
     .search-clear { background: #E4E4E6; border: none; width: 22px; height: 22px; border-radius: 50%; font-size: 14px; color: var(--text-2); cursor: pointer; display: none; align-items: center; justify-content: center; }
 
-    /* ---------- Hero ---------- */
     .hero-banner {
       margin: 6px 0 22px; background: linear-gradient(125deg, #E23744 0%, #CB202D 100%);
       border-radius: 20px; padding: 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
@@ -122,7 +119,6 @@
       .hero-image-wrap { width: 150px; height: 150px; }
     }
 
-    /* ---------- Category cards ---------- */
     .section-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .section-title { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
     .past-orders-link { background: var(--primary-light); color: var(--primary-dark); border: 1px solid rgba(226, 55, 68, .22); font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
@@ -131,7 +127,6 @@
     .cat-card { display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; color: var(--text); background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px 6px; font-size: 13.5px; font-weight: 800; box-shadow: var(--shadow-sm); transition: transform .15s, border-color .15s, background .15s, color .15s; }
     .cat-card:hover, .cat-card:active { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); transform: translateY(-2px); }
 
-    /* ---------- Menu (Zomato style rows) ---------- */
     .menu-category-block { padding-top: 22px; scroll-margin-top: 78px; }
     .cat-header { display: flex; align-items: baseline; gap: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
     .cat-header h3 { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
@@ -164,7 +159,6 @@
     .no-results h4 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
     .no-results p { font-size: 13px; color: var(--text-2); }
 
-    /* ---------- Floating cart ---------- */
     .cart-bar {
       position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
       display: none; align-items: center; gap: 12px;
@@ -177,7 +171,6 @@
     .cart-bar-text i { width: 1px; height: 16px; background: rgba(255, 255, 255, .45); display: inline-block; }
     .cart-bar-text strong { font-weight: 800; }
 
-    /* ---------- Footer ---------- */
     .site-footer { background: var(--bg-soft); border-top: 1px solid var(--border); margin-top: 36px; padding: 28px 0 104px; }
     .footer-inner { max-width: 720px; margin: 0 auto; padding: 0 16px; }
     .footer-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -190,7 +183,6 @@
     .footer-note { font-size: 12px; color: var(--text-2); margin-bottom: 6px; }
     .footer-copy { font-size: 11.5px; color: var(--text-3); }
 
-    /* ---------- Full-screen pages (checkout / history / success) ---------- */
     .page { position: fixed; inset: 0; z-index: 70; background: #fff; display: none; flex-direction: column; }
     .page.open { display: flex; animation: pageIn .25s ease; }
     @keyframes pageIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -239,17 +231,15 @@
 
     .error-banner { display: none; background: #FDECEC; border: 1px solid #F5B5B5; color: #A61B1B; font-size: 12.5px; font-weight: 600; padding: 10px 13px; border-radius: 10px; margin-bottom: 10px; line-height: 1.4; }
 
-    /* Slide to confirm */
     .slide-confirm-track { position: relative; width: 100%; height: 56px; background: linear-gradient(90deg, var(--primary), var(--primary-dark)); border-radius: 999px; padding: 4px; display: flex; align-items: center; justify-content: center; user-select: none; overflow: hidden; box-shadow: 0 6px 18px rgba(226, 55, 68, .35); }
     .slide-confirm-track.disabled { opacity: .7; pointer-events: none; }
     .slide-label { color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .02em; pointer-events: none; padding-left: 28px; }
     .slide-thumb { position: absolute; left: 4px; top: 4px; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: var(--primary); display: flex; align-items: center; justify-content: center; cursor: grab; box-shadow: 0 3px 10px rgba(0, 0, 0, .22); touch-action: none; will-change: transform; }
     .slide-thumb:active { cursor: grabbing; }
 
-    .primary-btn { width: 100%; height: 50px; border: none; border-radius: 12px; background: var(--primary); color: #fff; font-size: 14.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-    .outline-btn { width: 100%; height: 46px; border: 1px solid var(--primary); border-radius: 12px; background: #fff; color: var(--primary); font-size: 13.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .primary-btn { width: 100%; height: 50px; border: none; border-radius: 12px; background: var(--primary); color: #fff; font-size: 14.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+    .outline-btn { width: 100%; height: 46px; border: 1px solid var(--primary); border-radius: 12px; background: #fff; color: var(--primary); font-size: 13.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
 
-    /* Success screen */
     .success-wrap { text-align: center; padding: 36px 0 18px; border-bottom: 1px solid var(--border); }
     .success-anim { width: 104px; height: 104px; margin: 0 auto 18px; }
     .success-anim svg { width: 100%; height: 100%; overflow: visible; }
@@ -283,7 +273,6 @@
 </head>
 <body>
 
-  <!-- Welcome popup (shown once a day) -->
   <div class="welcome-overlay hidden" id="welcomePopup" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
     <div class="welcome-card">
       <button type="button" class="welcome-close" id="closeWelcomeBtn" aria-label="Close">&times;</button>
@@ -296,7 +285,6 @@
     </div>
   </div>
 
-  <!-- Header -->
   <header class="site-header">
     <div class="header-inner">
       <a href="#top" class="brand">
@@ -361,7 +349,6 @@
     </section>
   </main>
 
-  <!-- Footer -->
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
@@ -374,12 +361,11 @@
         <a href="https://maps.app.goo.gl/MrCobG9jb2kPvf7eA?g_st=ac" target="_blank" rel="noopener noreferrer">Find us on Maps</a>
         <a href="https://chat.whatsapp.com/BAiqMOdDBqQGbDMxhjlaW5" target="_blank" rel="noopener noreferrer">WhatsApp Group</a>
       </div>
-      <div class="footer-note">Pay after delivery &bull; Delivery charge may apply</div>
+      <div class="footer-note">Pay after delivery &bull; ₹15 delivery charge</div>
       <div class="footer-copy">&copy; <span id="footerYear"></span> Promila Restaurant &bull; Silchar</div>
     </div>
   </footer>
 
-  <!-- Floating cart -->
   <button type="button" class="cart-bar" id="floatingCartBtn" aria-label="Open cart and checkout">
     <span class="cart-bar-icon" aria-hidden="true">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
@@ -391,7 +377,6 @@
     </span>
   </button>
 
-  <!-- Checkout page (full screen) -->
   <div class="page" id="checkoutPage" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
     <div class="page-header">
       <div class="page-header-inner">
@@ -405,7 +390,6 @@
     <div class="page-footer" id="checkoutFooter"></div>
   </div>
 
-  <!-- Previous orders page (full screen) -->
   <div class="page" id="historyPage" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
     <div class="page-header">
       <div class="page-header-inner">
@@ -419,19 +403,21 @@
   </div>
 
   <script>
-    /*************************************************************************
-     * 1. TELEGRAM BOT CONFIG & MENU DATA (EDITABLE)
-     *************************************************************************/
     const TELEGRAM_BOT_TOKEN = "9072893282:AAFY3YZAQtb5zX6A9863ZXopwoJOEqwb0Bg";
     const TELEGRAM_CHAT_ID = "-1004376667893";
+    const PAYMENT_PAGE_URL = "https://promilarestaurant.vercel.app/payments.html";
+    const DELIVERY_FEE = 15;
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const SUPABASE_URL = "https://picrupazcldcrzdnkqgz.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_8BU_ubmL5cjiIcZkmdpTVA_SpKYn2Cw";
+    const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 
-    // Replace any image URL below with your own food photo URL later
     const MENU_ITEMS = [
       {
         id: "chicken-dum-half", zoom: 1.16, category: "Non Veg", diet: "nonveg",
         name: "Chicken Dum Biriyani (Half)",
         portion: "Half Portion • Tender chicken, aromatic spices and flavourful dum-cooked basmati rice",
+        shortPortion: "Half Portion",
         price: 130,
         image: "https://naveenkumar8824.github.io/Food-Delivery/dum.png"
       },
@@ -439,6 +425,7 @@
         id: "chicken-dum-full", zoom: 1.16, category: "Non Veg", diet: "nonveg",
         name: "Chicken Dum Biriyani (Full)",
         portion: "Full Portion • Tender chicken, aromatic spices and flavourful dum-cooked basmati rice",
+        shortPortion: "Full Portion",
         price: 240,
         image: "https://naveenkumar8824.github.io/Food-Delivery/dum.png"
       },
@@ -446,6 +433,7 @@
         id: "chicken-fry-half", category: "Non Veg", diet: "nonveg",
         name: "Chicken Fry Piece Biriyani (Half)",
         portion: "Half Portion • Chicken Fry Piece with Bagara Rice",
+        shortPortion: "Half Portion",
         price: 150,
         image: "https://naveenkumar8824.github.io/Food-Delivery/fry%20half.png"
       },
@@ -453,6 +441,7 @@
         id: "chicken-fry-full", category: "Non Veg", diet: "nonveg",
         name: "Chicken Fry Piece Biriyani (Full)",
         portion: "Full Portion • Chicken Fry Piece with Bagara Rice",
+        shortPortion: "Full Portion",
         price: 250,
         image: "https://naveenkumar8824.github.io/Food-Delivery/fry%20full.png"
       },
@@ -460,6 +449,7 @@
         id: "egg-dum-half", category: "Egg", diet: "egg",
         name: "Egg Dum Biriyani (Half)",
         portion: "Half Portion • Aromatic Masala & Boiled Egg",
+        shortPortion: "Half Portion",
         price: 110,
         image: "https://naveenkumar8824.github.io/Food-Delivery/egg.png"
       },
@@ -467,6 +457,7 @@
         id: "egg-dum-full", category: "Egg", diet: "egg",
         name: "Egg Dum Biriyani (Full)",
         portion: "Full Portion • Aromatic Masala & Boiled Eggs",
+        shortPortion: "Full Portion",
         price: 210,
         image: "https://naveenkumar8824.github.io/Food-Delivery/egg.png"
       },
@@ -474,6 +465,7 @@
         id: "veg-dum-half", zoom: 1.16, category: "Veg", diet: "veg",
         name: "Veg Dum Biriyani (Half)",
         portion: "Half Portion • Garden Vegetables & Spices",
+        shortPortion: "Half Portion",
         price: 100,
         image: "https://naveenkumar8824.github.io/Food-Delivery/veg.png"
       },
@@ -481,6 +473,7 @@
         id: "veg-dum-full", zoom: 1.16, category: "Veg", diet: "veg",
         name: "Veg Dum Biriyani (Full)",
         portion: "Full Portion • Garden Vegetables & Spices",
+        shortPortion: "Full Portion",
         price: 200,
         image: "https://naveenkumar8824.github.io/Food-Delivery/veg.png"
       },
@@ -488,6 +481,7 @@
         id: "chicken-65-pakodi", category: "Starter", diet: "nonveg",
         name: "Chicken 65 Pakodi (200g)",
         portion: "200g • Crispy Spiced Chicken Bites",
+        shortPortion: "200g",
         price: 110,
         image: "https://naveenkumar8824.github.io/Food-Delivery/pakodi.png"
       }
@@ -500,10 +494,8 @@
       { name: "Starter", slug: "cat-starter" }
     ];
 
-    /*************************************************************************
-     * 2. HELPERS: STORAGE, PAGES, SOUND
-     *************************************************************************/
     const $ = (id) => document.getElementById(id);
+    const fmtINR = (n) => Number(n || 0).toLocaleString("en-IN");
 
     function loadJSON(key, fallback) {
       try {
@@ -521,6 +513,13 @@
         .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
 
+    function normalizePhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      const local = (digits.length === 12 && digits.startsWith("91")) ? digits.slice(2) : digits;
+      const clean = local || String(raw || "").trim();
+      return { local: clean, display: clean };
+    }
+
     function openPage(el) {
       el.classList.add("open");
       document.body.style.overflow = "hidden";
@@ -530,7 +529,6 @@
       if (!document.querySelector(".page.open")) document.body.style.overflow = "";
     }
 
-    // Success sound (generated with Web Audio, no file needed)
     let audioCtx = null;
     function ensureAudio() {
       try {
@@ -567,9 +565,6 @@
       } catch (e) {}
     }
 
-    /*************************************************************************
-     * 3. WELCOME POPUP — ONCE A DAY
-     *************************************************************************/
     const WELCOME_KEY = "promila_welcome_day_v1";
     const welcomePopup = $("welcomePopup");
 
@@ -591,9 +586,6 @@
     $("continueWelcomeBtn").addEventListener("click", dismissWelcome);
     welcomePopup.addEventListener("click", (e) => { if (e.target === welcomePopup) dismissWelcome(); });
 
-    /*************************************************************************
-     * 4. STATE
-     *************************************************************************/
     const STORAGE_KEYS = {
       CART: "promila_cart_v1",
       CUSTOMER: "promila_customer_v1",
@@ -620,9 +612,6 @@
       $("pastOrdersCount").textContent = previousOrders.length;
     }
 
-    /*************************************************************************
-     * 5. MENU & SEARCH
-     *************************************************************************/
     function renderCategoryCards() {
       $("categoryGrid").innerHTML = CATEGORIES_ORDER.map(cat => `
         <a href="#${cat.slug}" class="cat-card">${escapeHtml(cat.name)}</a>
@@ -709,19 +698,28 @@
           const lineTotal = product.price * qty;
           itemCount += qty;
           itemTotal += lineTotal;
-          items.push({ id: product.id, name: product.name, diet: product.diet, price: product.price, qty, lineTotal });
+          items.push({
+            id: product.id,
+            name: product.name,
+            diet: product.diet,
+            shortPortion: product.shortPortion || "",
+            price: product.price,
+            qty,
+            lineTotal
+          });
         }
       });
-      return { items, itemCount, itemTotal, grandTotal: itemTotal };
+      const deliveryFee = itemCount > 0 ? DELIVERY_FEE : 0;
+      return { items, itemCount, itemTotal, deliveryFee, grandTotal: itemTotal + deliveryFee };
     }
 
     function updateFloatingCartPill() {
       const btn = $("floatingCartBtn");
-      const { itemCount, itemTotal } = getCartSummary();
+      const { itemCount, grandTotal } = getCartSummary();
       if (itemCount === 0) { btn.style.display = "none"; return; }
       btn.style.display = "inline-flex";
       $("barItemCount").textContent = `${itemCount} ${itemCount === 1 ? "item" : "items"}`;
-      $("barSubtotal").textContent = `₹${itemTotal}`;
+      $("barSubtotal").textContent = `₹${fmtINR(grandTotal)}`;
     }
 
     const searchInput = $("searchInput");
@@ -738,9 +736,6 @@
       renderMenu();
     });
 
-    /*************************************************************************
-     * 6. CHECKOUT (FULL SCREEN)
-     *************************************************************************/
     const checkoutPage = $("checkoutPage");
     const checkoutBody = $("checkoutBody");
     const checkoutFooter = $("checkoutFooter");
@@ -793,7 +788,7 @@
                   <span>${item.qty}</span>
                   <button type="button" onclick="updateQty('${item.id}', 1)">+</button>
                 </div>
-                <div class="cart-line-price">₹${item.lineTotal}</div>
+                <div class="cart-line-price">₹${fmtINR(item.lineTotal)}</div>
               </div>
             `).join("")}
           </section>
@@ -826,9 +821,9 @@
 
           <section class="co-section">
             <h4 class="co-title">Bill details</h4>
-            <div class="bill-row"><span>Item total</span><span>₹${summary.itemTotal}</span></div>
-            <div class="bill-row"><span>Delivery charge</span><span>May apply at the time of delivery</span></div>
-            <div class="bill-row grand"><span>Grand total</span><span>₹${summary.grandTotal}</span></div>
+            <div class="bill-row"><span>Item total</span><span>₹${fmtINR(summary.itemTotal)}</span></div>
+            <div class="bill-row"><span>Delivery fee</span><span>₹${fmtINR(summary.deliveryFee)}</span></div>
+            <div class="bill-row grand"><span>Grand total</span><span>₹${fmtINR(summary.grandTotal)}</span></div>
           </section>
 
           <div class="pay-note">
@@ -845,7 +840,7 @@
             <div class="slide-thumb" id="slideThumb" role="slider" aria-label="Slide to place order" tabindex="0">
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </div>
-            <span class="slide-label" id="slideLabel">Slide to place order &bull; ₹${summary.grandTotal}</span>
+            <span class="slide-label" id="slideLabel">Slide to place order &bull; ₹${fmtINR(summary.grandTotal)}</span>
           </div>
         </div>
       `;
@@ -877,9 +872,6 @@
       box.style.display = "block";
     }
 
-    /*************************************************************************
-     * 7. SLIDE TO CONFIRM
-     *************************************************************************/
     function initSlideToConfirm() {
       const track = $("slideTrack");
       const thumb = $("slideThumb");
@@ -942,11 +934,17 @@
       });
     }
 
-    /*************************************************************************
-     * 8. TELEGRAM NOTIFICATION + 24H AUTO-DELETE
-     *************************************************************************/
     function generateRandomOrderId() {
-      return `PRM${Math.floor(10000 + Math.random() * 90000)}`;
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint8Array(6);
+        window.crypto.getRandomValues(arr);
+        for (let i = 0; i < 6; i++) code += chars[arr[i] % chars.length];
+      } else {
+        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return `PRM-${code}`;
     }
 
     function formatReceiptTimestamp(dateObj) {
@@ -957,6 +955,308 @@
       const ampm = hours >= 12 ? "PM" : "AM";
       hours = hours % 12 || 12;
       return `${dd}-${months[dateObj.getMonth()]}-${dateObj.getFullYear()} ${String(hours).padStart(2, "0")}:${mins} ${ampm}`;
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines.length ? lines : [""];
+    }
+
+    async function generateOrderNotificationBlob(order) {
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+
+      const W = 900;
+      const padX = 48;
+      const rightX = W - padX;
+      const font = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
+
+      const measureCanvas = document.createElement("canvas");
+      const mctx = measureCanvas.getContext("2d");
+
+      mctx.font = `400 28px ${font}`;
+      const valX = Math.max(320, Math.ceil(padX + mctx.measureText("Delivery Address").width + 36));
+
+      mctx.font = `600 30px ${font}`;
+      const addrLines = wrapCanvasText(mctx, order.deliveryAddress, rightX - valX);
+      const addrExtraH = Math.max(0, addrLines.length - 1) * 40;
+
+      mctx.font = `600 32px ${font}`;
+      const itemLayouts = order.items.map(item => {
+        const title = `${item.name} × ${item.qty}`;
+        const priceW = mctx.measureText(`₹${fmtINR(item.lineTotal)}`).width;
+        const maxTitleW = Math.max(260, rightX - (padX + 48) - priceW - 28);
+        const lines = wrapCanvasText(mctx, title, maxTitleW);
+        const h = lines.length * 42 + 48;
+        return { item, lines, h };
+      });
+      const itemsBlockH = itemLayouts.reduce((s, x) => s + x.h, 0);
+
+      const H = 180 + 186 + (246 + addrExtraH) + (98 + itemsBlockH + 22) + 452 + 128;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "#E23744";
+      ctx.fillRect(0, 0, W, 180);
+
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.font = `400 28px ${font}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText("Restaurant Partner", padX, 72);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `700 48px ${font}`;
+      ctx.fillText("New Order Received", padX, 134);
+
+      ctx.save();
+      ctx.translate(rightX - 50, 62);
+      ctx.scale(2.0, 2.0);
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(18, 8);
+      ctx.arc(12, 8, 6, 0, Math.PI, true);
+      ctx.bezierCurveTo(6, 15, 3, 17, 3, 17);
+      ctx.lineTo(21, 17);
+      ctx.bezierCurveTo(21, 17, 18, 15, 18, 8);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(10.27, 21);
+      ctx.arc(12, 20, 2, Math.PI * 0.15, Math.PI * 0.85, false);
+      ctx.stroke();
+      ctx.restore();
+
+      const drawDivider = (yPos, dashed = false) => {
+        ctx.save();
+        ctx.strokeStyle = "#EAEAEA";
+        ctx.lineWidth = 2;
+        if (dashed) ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.moveTo(padX, yPos);
+        ctx.lineTo(rightX, yPos);
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      const drawSectionLabel = (text, x, yPos) => {
+        ctx.save();
+        ctx.fillStyle = "#696969";
+        ctx.font = `600 24px ${font}`;
+        let cx = x;
+        for (const ch of text) {
+          ctx.fillText(ch, cx, yPos);
+          cx += ctx.measureText(ch).width + 1.6;
+        }
+        ctx.restore();
+      };
+
+      let y = 260;
+      ctx.fillStyle = "#1C1C1C";
+      ctx.font = `700 48px ${font}`;
+      ctx.fillText(`Order ID: ${order.orderId}`, padX, y);
+
+      y += 52;
+      const formattedDate = order.timestamp.replace(" ", " • ");
+      ctx.fillStyle = "#696969";
+      ctx.font = `400 29px ${font}`;
+      ctx.fillText(formattedDate, padX, y);
+
+      y += 54;
+      drawDivider(y);
+
+      y += 62;
+      drawSectionLabel("CUSTOMER DETAILS", padX, y);
+
+      y += 58;
+      const phoneInfo = normalizePhone(order.customerPhone);
+
+      ctx.fillStyle = "#696969";
+      ctx.font = `400 28px ${font}`;
+      ctx.fillText("Name", padX, y);
+      ctx.fillStyle = "#1C1C1C";
+      ctx.font = `600 30px ${font}`;
+      ctx.fillText(order.customerName, valX, y);
+
+      y += 58;
+      ctx.fillStyle = "#696969";
+      ctx.font = `400 28px ${font}`;
+      ctx.fillText("Phone", padX, y);
+      ctx.fillStyle = "#1C1C1C";
+      ctx.font = `600 30px ${font}`;
+      ctx.fillText(phoneInfo.display, valX, y);
+
+      y += 58;
+      ctx.fillStyle = "#696969";
+      ctx.font = `400 28px ${font}`;
+      ctx.fillText("Delivery Address", padX, y);
+      ctx.fillStyle = "#1C1C1C";
+      ctx.font = `600 30px ${font}`;
+      addrLines.forEach((line, i) => {
+        ctx.fillText(line, valX, y + i * 40);
+      });
+      y += addrExtraH;
+
+      y += 54;
+      drawDivider(y);
+
+      y += 62;
+      drawSectionLabel("ORDER ITEMS", padX, y);
+      const totalQty = order.items.reduce((s, i) => s + i.qty, 0);
+      ctx.fillStyle = "#696969";
+      ctx.font = `400 26px ${font}`;
+      ctx.textAlign = "right";
+      ctx.fillText(`${order.items.length} ${order.items.length === 1 ? "item" : "items"} • ${totalQty} Qty`, rightX, y);
+      ctx.textAlign = "left";
+
+      y += 58;
+      itemLayouts.forEach(({ item, lines, h }) => {
+        const badgeColor = item.diet === "veg" ? "#267E3E" : item.diet === "egg" ? "#E59819" : "#B8312F";
+        ctx.save();
+        drawRoundedRect(ctx, padX, y - 24, 30, 30, 6);
+        ctx.strokeStyle = badgeColor;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.fillStyle = badgeColor;
+        ctx.beginPath();
+        ctx.arc(padX + 15, y - 9, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#1C1C1C";
+        ctx.font = `600 32px ${font}`;
+        lines.forEach((line, i) => {
+          ctx.fillText(line, padX + 48, y + i * 42);
+        });
+
+        ctx.textAlign = "right";
+        ctx.fillText(`₹${fmtINR(item.lineTotal)}`, rightX, y);
+        ctx.textAlign = "left";
+
+        const subY = y + (lines.length - 1) * 42 + 40;
+        const portionPrefix = item.shortPortion ? `${item.shortPortion} • ` : "";
+        ctx.fillStyle = "#696969";
+        ctx.font = `400 25px ${font}`;
+        ctx.fillText(`(${portionPrefix}${item.qty} ${item.qty === 1 ? "Unit" : "Units"})`, padX + 48, subY);
+
+        y += h;
+      });
+
+      y += 18;
+      drawDivider(y);
+
+      y += 62;
+      drawSectionLabel("BILL SUMMARY", padX, y);
+
+      y += 58;
+      ctx.fillStyle = "#696969";
+      ctx.font = `400 29px ${font}`;
+      ctx.fillText("Item Total", padX, y);
+      ctx.fillStyle = "#1C1C1C";
+      ctx.font = `500 30px ${font}`;
+      ctx.textAlign = "right";
+      ctx.fillText(`₹${fmtINR(order.itemTotal)}`, rightX, y);
+      ctx.textAlign = "left";
+
+      y += 50;
+      ctx.fillStyle = "#696969";
+      ctx.font = `400 29px ${font}`;
+      ctx.fillText("Delivery Fee", padX, y);
+      ctx.fillStyle = "#1C1C1C";
+      ctx.font = `500 30px ${font}`;
+      ctx.textAlign = "right";
+      ctx.fillText(`₹${fmtINR(order.deliveryFee)}`, rightX, y);
+      ctx.textAlign = "left";
+
+      y += 38;
+      drawDivider(y, true);
+
+      y += 60;
+      ctx.fillStyle = "#1C1C1C";
+      ctx.font = `700 38px ${font}`;
+      ctx.fillText("Grand Total", padX, y);
+      ctx.fillStyle = "#E23744";
+      ctx.textAlign = "right";
+      ctx.fillText(`₹${fmtINR(order.grandTotal)}`, rightX, y);
+      ctx.textAlign = "left";
+
+      y += 44;
+      drawRoundedRect(ctx, padX, y, rightX - padX, 88, 18);
+      ctx.fillStyle = "#F8F8F8";
+      ctx.fill();
+      ctx.strokeStyle = "#EAEAEA";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const stripMidY = y + 54;
+      ctx.fillStyle = "#696969";
+      ctx.font = `400 25px ${font}`;
+      const pmLabel = "Payment Mode: ";
+      ctx.fillText(pmLabel, padX + 28, stripMidY);
+      const pmW = ctx.measureText(pmLabel).width;
+      ctx.fillStyle = "#1C1C1C";
+      ctx.font = `600 25px ${font}`;
+      ctx.fillText("Pay After Delivery", padX + 28 + pmW, stripMidY);
+
+      const pillW = 154;
+      const pillH = 44;
+      const pillX = rightX - 24 - pillW;
+      const pillY = y + 22;
+      drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 22);
+      ctx.fillStyle = "#FEF3C7";
+      ctx.fill();
+      ctx.fillStyle = "#B45309";
+      ctx.font = `700 21px ${font}`;
+      ctx.textAlign = "center";
+      ctx.fillText("PENDING", pillX + pillW / 2, pillY + 29);
+
+      ctx.fillStyle = "#696969";
+      ctx.font = `400 25px ${font}`;
+      ctx.textAlign = "right";
+      ctx.fillText("Status:", pillX - 14, stripMidY);
+
+      ctx.fillStyle = "#696969";
+      ctx.font = `400 23px ${font}`;
+      ctx.textAlign = "center";
+      ctx.fillText("Automated Order Alert", W / 2, y + 148);
+
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(blob => {
+          if (blob) resolve(blob);
+          else reject(new Error("Could not generate order image."));
+        }, "image/png");
+      });
     }
 
     async function deleteTelegramMessage(chatId, messageId) {
@@ -1006,34 +1306,56 @@
     async function sendTelegramOrderNotification(order) {
       if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) throw new Error("Telegram bot token or chat ID is missing.");
 
-      const itemLines = order.items.map(item => `• ${item.name} × ${item.qty} – ₹${item.lineTotal}`).join("\n");
-      const messageText = [
-        `🍽️ NEW ORDER`, ``,
-        `🆔 Order ID: ${order.orderId}`,
-        `🕒 Date: ${order.timestamp}`, ``,
-        `👤 Customer Details`, ``,
-        `• Name: ${order.customerName}`,
-        `• 📞 Mobile: ${order.customerPhone}`,
-        `• 📍 Address: ${order.deliveryAddress}`, ``,
-        `🛒 Order Items`, ``,
-        itemLines, ``,
-        `💰 Bill Summary`, ``,
-        `• Grand Total: ₹${order.grandTotal}`, ``,
-        `💳 Payment: Pay After Delivery`,
-        `📌 Payment Status: Pending`
-      ].join("\n");
+      const photoBlob = await generateOrderNotificationBlob(order);
+      const phoneInfo = normalizePhone(order.customerPhone);
 
-      const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      const markup = {
+        inline_keyboard: [[
+          { text: "₹ Payment", url: PAYMENT_PAGE_URL }
+        ]]
+      };
+
+      const formData = new FormData();
+      formData.append("chat_id", TELEGRAM_CHAT_ID);
+      formData.append("photo", photoBlob, `Order-${order.orderId}.png`);
+      formData.append("caption", `📞 ${phoneInfo.local}`);
+      formData.append("reply_markup", JSON.stringify(markup));
+
+      const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: messageText })
+        body: formData
       });
 
       const data = await response.json();
-      if (!response.ok || !data.ok) throw new Error(data.description || "Telegram sendMessage failed.");
+      if (!response.ok || !data.ok) throw new Error(data.description || "Telegram sendPhoto failed.");
 
       if (data.result && data.result.message_id) {
         scheduleTelegramDeletionAfter24h(TELEGRAM_CHAT_ID, data.result.message_id);
+      }
+    }
+
+    async function saveOrderToSupabase(order) {
+      if (!db) throw new Error("Supabase SDK not loaded.");
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const { error } = await db.from("orders").insert([{
+          order_id: order.orderId,
+          order_time: order.timestamp,
+          customer_name: order.customerName,
+          customer_phone: order.customerPhone,
+          delivery_address: order.deliveryAddress,
+          items: order.items,
+          item_total: order.itemTotal,
+          delivery_fee: order.deliveryFee,
+          grand_total: order.grandTotal,
+          delivered: false,
+          paid: false
+        }]);
+        if (!error) return true;
+        if (error.code === "23505" && attempt < 2) {
+          order.orderId = generateRandomOrderId();
+          continue;
+        }
+        throw new Error(error.message || "Supabase insert failed.");
       }
     }
 
@@ -1058,14 +1380,16 @@
       draftAddress = address;
 
       const summary = getCartSummary();
+      const cleanPhone = normalizePhone(phone).local;
       const orderPayload = {
         orderId: generateRandomOrderId(),
         timestamp: formatReceiptTimestamp(new Date()),
         customerName: name,
-        customerPhone: phone,
+        customerPhone: cleanPhone,
         deliveryAddress: address,
         items: summary.items,
         itemTotal: summary.itemTotal,
+        deliveryFee: summary.deliveryFee,
         grandTotal: summary.grandTotal
       };
 
@@ -1074,14 +1398,31 @@
       track.classList.add("disabled");
       label.textContent = "Placing order...";
 
+      let savedToDb = false;
+      let dbErrMsg = "";
       try {
-        await sendTelegramOrderNotification(orderPayload);
+        await saveOrderToSupabase(orderPayload);
+        savedToDb = true;
       } catch (err) {
-        track.classList.remove("disabled");
-        label.innerHTML = `Slide to place order &bull; ₹${summary.grandTotal}`;
-        showCheckoutError(`Could not send order (${err.message}). Please try again or call +91 81350 93575.`);
-        resetSliderCallback();
-        return;
+        dbErrMsg = err.message || "Database error";
+        console.warn("Supabase insert failed:", dbErrMsg);
+      }
+
+      if (savedToDb) {
+        const tgPromise = sendTelegramOrderNotification(orderPayload).catch(err => {
+          console.warn("Telegram alert failed (order saved in Supabase):", err);
+        });
+        await Promise.race([tgPromise, new Promise(resolve => setTimeout(resolve, 4500))]);
+      } else {
+        try {
+          await sendTelegramOrderNotification(orderPayload);
+        } catch (tgErr) {
+          track.classList.remove("disabled");
+          label.innerHTML = `Slide to place order &bull; ₹${fmtINR(summary.grandTotal)}`;
+          showCheckoutError(`Could not place order (${dbErrMsg}). Please try again or call 81350 93575.`);
+          resetSliderCallback();
+          return;
+        }
       }
 
       lastCompletedOrder = orderPayload;
@@ -1099,15 +1440,13 @@
       downloadThermalBillImage(orderPayload);
     }
 
-    /*************************************************************************
-     * 9. BILL IMAGE (THERMAL RECEIPT PNG)
-     *************************************************************************/
     function downloadThermalBillImage(order) {
       const canvas = document.createElement("canvas");
       const width = 680;
       const baseHeight = 760;
       const itemRowHeight = 38;
       const height = baseHeight + order.items.length * itemRowHeight;
+      const deliveryFee = typeof order.deliveryFee === "number" ? order.deliveryFee : 0;
 
       canvas.width = width;
       canvas.height = height;
@@ -1208,8 +1547,8 @@
 
       y += 32;
       ctx.font = "500 18px 'JetBrains Mono', monospace";
-      ctx.fillText("Delivery Charge", rightX - 180, y);
-      ctx.fillText("At Delivery*", rightX, y);
+      ctx.fillText("Delivery Fee", rightX - 180, y);
+      ctx.fillText(`₹${deliveryFee.toFixed(2)}`, rightX, y);
 
       y += 42;
       ctx.font = "bold 26px 'JetBrains Mono', monospace";
@@ -1266,10 +1605,8 @@
       document.body.removeChild(link);
     }
 
-    /*************************************************************************
-     * 10. SUCCESS SCREEN
-     *************************************************************************/
     function renderOrderSuccessScreen(order) {
+      const deliveryFee = typeof order.deliveryFee === "number" ? order.deliveryFee : 0;
       $("checkoutTitle").textContent = "Order placed";
       checkoutBody.scrollTop = 0;
       checkoutBody.innerHTML = `
@@ -1297,10 +1634,10 @@
           <section class="co-section">
             <h4 class="co-title">Items</h4>
             ${order.items.map(i => `
-              <div class="bill-row"><span>${escapeHtml(i.name)} &times; ${i.qty}</span><span>₹${i.lineTotal}</span></div>
+              <div class="bill-row"><span>${escapeHtml(i.name)} &times; ${i.qty}</span><span>₹${fmtINR(i.lineTotal)}</span></div>
             `).join("")}
-            <div class="bill-row"><span>Delivery charge</span><span>May apply at delivery</span></div>
-            <div class="bill-row grand"><span>Grand total</span><span>₹${order.grandTotal}</span></div>
+            <div class="bill-row"><span>Delivery fee</span><span>₹${fmtINR(deliveryFee)}</span></div>
+            <div class="bill-row grand"><span>Grand total</span><span>₹${fmtINR(order.grandTotal)}</span></div>
           </section>
 
           <section class="co-section">
@@ -1324,9 +1661,6 @@
       `;
     }
 
-    /*************************************************************************
-     * 11. PREVIOUS ORDERS & REORDER (FULL SCREEN)
-     *************************************************************************/
     const historyPage = $("historyPage");
     const historyBody = $("historyBody");
 
@@ -1354,24 +1688,28 @@
       historyBody.innerHTML = `
         <div class="page-inner">
           <p class="info-note">Past orders on this browser, for quick reordering and bill downloads.</p>
-          ${previousOrders.map((order, index) => `
-            <div class="history-order">
-              <div class="history-head">
-                <div>
-                  <strong>${escapeHtml(order.orderId)}</strong>
-                  <small>${escapeHtml(order.timestamp)}</small>
+          ${previousOrders.map((order, index) => {
+            const fee = typeof order.deliveryFee === "number" ? order.deliveryFee : 0;
+            return `
+              <div class="history-order">
+                <div class="history-head">
+                  <div>
+                    <strong>${escapeHtml(order.orderId)}</strong>
+                    <small>${escapeHtml(order.timestamp)}</small>
+                  </div>
+                  <div class="history-actions">
+                    <button type="button" class="small-btn dark" onclick="downloadThermalBillImage(previousOrders[${index}])">Bill</button>
+                    <button type="button" class="small-btn" onclick="reorderItems(${index})">Reorder</button>
+                  </div>
                 </div>
-                <div class="history-actions">
-                  <button type="button" class="small-btn dark" onclick="downloadThermalBillImage(previousOrders[${index}])">Bill</button>
-                  <button type="button" class="small-btn" onclick="reorderItems(${index})">Reorder</button>
-                </div>
+                ${order.items.map(item => `
+                  <div class="bill-row"><span>${escapeHtml(item.name)} &times; ${item.qty}</span><span>₹${fmtINR(item.lineTotal)}</span></div>
+                `).join("")}
+                ${fee > 0 ? `<div class="bill-row"><span>Delivery fee</span><span>₹${fmtINR(fee)}</span></div>` : ""}
+                <div class="bill-row grand"><span>Grand total</span><span>₹${fmtINR(order.grandTotal)}</span></div>
               </div>
-              ${order.items.map(item => `
-                <div class="bill-row"><span>${escapeHtml(item.name)} &times; ${item.qty}</span><span>₹${item.lineTotal}</span></div>
-              `).join("")}
-              <div class="bill-row grand"><span>Grand total</span><span>₹${order.grandTotal}</span></div>
-            </div>
-          `).join("")}
+            `;
+          }).join("")}
         </div>
       `;
     }
@@ -1401,16 +1739,15 @@
       document.querySelectorAll(".page.open").forEach(closePage);
     });
 
-    /*************************************************************************
-     * 12. BOOT
-     *************************************************************************/
-    $("pastOrdersCount").textContent = previousOrders.length;
-    $("footerYear").textContent = new Date().getFullYear();
-    renderCategoryCards();
-    renderMenu();
-    updateFloatingCartPill();
-    processPendingTelegramDeletions();
-    maybeShowWelcome();
+    (() => {
+      $("pastOrdersCount").textContent = previousOrders.length;
+      $("footerYear").textContent = new Date().getFullYear();
+      renderCategoryCards();
+      renderMenu();
+      updateFloatingCartPill();
+      processPendingTelegramDeletions();
+      maybeShowWelcome();
+    })();
   </script>
 </body>
 </html>
